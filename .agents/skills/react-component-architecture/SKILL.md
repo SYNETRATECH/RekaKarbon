@@ -1,14 +1,14 @@
 ---
 name: react-component-architecture
 description: >
-  Component design patterns and frontend architecture conventions for RekaKarbon (client/).
+  Component design patterns and frontend architecture conventions for RekaKarbon (apps/frontend/).
   Covers Zustand state management, Repository Pattern layer isolation, right-drawer navigation,
   Tailwind CSS v4 color tokens & gradients, geodetic spatial calculations, and error-prevention UX patterns.
 ---
 
 # React Component Architecture (RekaKarbon Client)
 
-Use this skill when creating new components, refactoring existing ones, building custom hooks, or organizing types and repositories in RekaKarbon (`client/`).
+Use this skill when creating new components, refactoring existing ones, building custom hooks, or organizing types and repositories in RekaKarbon (`apps/frontend/`).
 
 ---
 
@@ -17,16 +17,16 @@ Use this skill when creating new components, refactoring existing ones, building
 ### 1.1 Architecture Flow
 
 ```
-View layer (client/src/components/, client/src/routes/)
+View layer (apps/frontend/src/components/, apps/frontend/src/routes/)
   ↓ consumes state & actions
-Zustand Global Store (client/src/store/useCarbonStore.ts)
+Zustand Global Store (apps/frontend/src/store/useCarbonStore.ts)
   ↓ calls asynchronously
-Repository Layer (client/src/repositories/<feature>.repository.ts)
+Repository Layer (apps/frontend/src/repositories/<feature>.repository.ts)
   ↓ branches via VITE_USE_MOCK_DATA
-Mock Data (client/src/lib/mock/<feature>.ts) OR API Client (client/src/lib/api.ts)
+Mock Data (apps/frontend/src/lib/mock/<feature>.ts) OR API Client (apps/frontend/src/lib/api.ts)
 ```
 
-> **CRITICAL RULE (`test:arch`):** View components (`components/`, `routes/`) MUST NOT import directly from `client/src/lib/mock/`. All data access must pass through Zustand Store → Repository interfaces.
+> **CRITICAL RULE (`test:arch`):** View components (`components/`, `routes/`) MUST NOT import directly from `apps/frontend/src/lib/mock/`. All data access must pass through Zustand Store → Repository interfaces.
 
 ---
 
@@ -34,8 +34,8 @@ Mock Data (client/src/lib/mock/<feature>.ts) OR API Client (client/src/lib/api.t
 
 ### 2.1 Navigation Architecture Rules
 
-- **Authenticated Portals (`/kth`, `/emitter`, `/regulator`, `/auditor`)**: Managed by [`PortalLayout.tsx`](../../../client/src/components/layout/PortalLayout.tsx) with a responsive, role-isolated [`PortalSidebar.tsx`](../../../client/src/components/layout/PortalSidebar.tsx).
-- **Public Map View (`/_index`)**: Uses the full-screen canvas layout with the sliding right drawer component ([`RightDrawer.tsx`](../../../client/src/components/RightDrawer.tsx)) triggered by top-right control buttons.
+- **Authenticated Portals (`/kth`, `/emitter`, `/regulator`, `/auditor`)**: Managed by [`PortalLayout.tsx`](../../../apps/frontend/src/components/layout/PortalLayout.tsx) with a responsive, role-isolated [`PortalSidebar.tsx`](../../../apps/frontend/src/components/layout/PortalSidebar.tsx).
+- **Public Map View (`/_index`)**: Uses the full-screen canvas layout with the sliding right drawer component ([`RightDrawer.tsx`](../../../apps/frontend/src/components/RightDrawer.tsx)) triggered by top-right control buttons.
 
 ### 2.2 Color Tokens & Primary Gradient
 
@@ -58,7 +58,7 @@ Mock Data (client/src/lib/mock/<feature>.ts) OR API Client (client/src/lib/api.t
 
 ## 3 — Map & Geodetic Spatial Data
 
-- All map and spatial area calculations in RekaKarbon modules MUST utilize standardized geodetic helper functions in [`geodetics.ts`](../../../client/src/utils/geodetics.ts).
+- All map and spatial area calculations in RekaKarbon modules MUST utilize standardized geodetic helper functions in [`geodetics.ts`](../../../apps/frontend/src/utils/geodetics.ts).
 - Direct, unstandardized Euclidean/flat formulas for geographic spatial area computations are forbidden to prevent numerical data drift.
 
 ---
@@ -67,7 +67,7 @@ Mock Data (client/src/lib/mock/<feature>.ts) OR API Client (client/src/lib/api.t
 
 When creating or updating feature data in RekaKarbon:
 
-1. **Define Type Interface** (`client/src/types/<feature>.ts`):
+1. **Define Type Interface** (`apps/frontend/src/types/<feature>.ts`):
    ```ts
    export interface CarbonFeatureData {
      id: string;
@@ -75,14 +75,14 @@ When creating or updating feature data in RekaKarbon:
      metricValue: number;
    }
    ```
-2. **Define Mock Data** (`client/src/lib/mock/<feature>.ts`):
+2. **Define Mock Data** (`apps/frontend/src/lib/mock/<feature>.ts`):
    ```ts
    import type { CarbonFeatureData } from '../types';
    export const MOCK_CARBON_FEATURE: CarbonFeatureData[] = [
      { id: '1', title: 'Hutan Konservasi A', metricValue: 450 },
    ];
    ```
-3. **Define Repository** (`client/src/repositories/<feature>.repository.ts`):
+3. **Define Repository** (`apps/frontend/src/repositories/<feature>.repository.ts`):
    ```ts
    import type { CarbonFeatureData } from '../types';
    import { MOCK_CARBON_FEATURE } from '../lib/mock/<feature>';
@@ -110,7 +110,7 @@ When creating or updating feature data in RekaKarbon:
      ? new MockFeatureRepository()
      : new ApiFeatureRepository();
    ```
-4. **Connect to Zustand Store** (`client/src/store/useCarbonStore.js`):
+4. **Connect to Zustand Store** (`apps/frontend/src/store/useCarbonStore.js`):
    ```js
    import { featureRepository } from '../repositories';
 
@@ -138,6 +138,6 @@ When creating or updating feature data in RekaKarbon:
 
 Before finishing component development, verify:
 
-- `pnpm client:typecheck` passes without errors.
-- `pnpm client:lint` passes.
-- `pnpm client:test` (unit + `test:arch`) passes cleanly.
+- `pnpm frontend:typecheck` passes without errors.
+- `pnpm frontend:lint` passes.
+- `pnpm frontend:test` (unit + `test:arch`) passes cleanly.

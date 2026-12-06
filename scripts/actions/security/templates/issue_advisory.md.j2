@@ -36,7 +36,7 @@ An automated security audit detected an unresolved vulnerability in `{{ adv.pack
 ### 💡 Recommended Actions for Developers
 1. **Check Upstream Status**: Check {% if adv.url %}[{{ adv.advisory_id }}]({{ adv.url }}){% else %}`{{ adv.advisory_id }}`{% endif %} for patches or mitigation instructions.
 2. **Evaluate Updates / Overrides**: Check if a compatible non-breaking version is available.
-3. **Transitive Overrides**: Use `pnpm.overrides` or Poetry constraint updates if suitable.
+3. **Transitive Overrides**: Use `pnpm.overrides` or uv constraint updates if suitable.
 4. **Automated Lifecycle**: This issue will **automatically close** once this vulnerability is resolved.
 
 ---

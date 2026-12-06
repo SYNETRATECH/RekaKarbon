@@ -1,8 +1,8 @@
 import { ethers } from 'hardhat';
 import * as dotenv from 'dotenv';
 
-// Baca file .env dari folder server
-dotenv.config({ path: '../server/.env' });
+// Baca file .env dari folder apps/backend
+dotenv.config({ path: '../apps/backend/.env' });
 
 async function main() {
   const contractAddress = process.env.EMISSION_REGISTRY_CONTRACT_ADDRESS;

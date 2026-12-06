@@ -11,10 +11,12 @@ A lightweight, zero-external-dependency Python package designed for GitHub Actio
 
 ## CLI Usage
 
+Managed as part of the root `uv` Python workspace (`rekakarbon-actions`):
+
 ```bash
 # Dry run printing payloads
-python -m ci_notifier.cli --dry-run
+uv run --package rekakarbon-actions ci-notifier --dry-run
 
 # Run against configured environment variables
-python -m ci_notifier.cli
+uv run --package rekakarbon-actions ci-notifier
 ```

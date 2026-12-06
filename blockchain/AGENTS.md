@@ -73,7 +73,7 @@ Before finalizing any task or opening a PR touching the `blockchain/` directory,
 
 ## 🔗 4. ABI Synchronization & Backend Integration Standards
 
-1. **ABI Artifact Distribution**: After updating `RekaKarbon.sol` and running compilation, copy the JSON artifact from `artifacts/contracts/RekaKarbon.sol/RekaKarbon.json` into the NestJS backend workspace (`server/` or `src/blockchain/abi/`).
+1. **ABI Artifact Distribution**: After updating `RekaKarbon.sol` and running compilation, copy the JSON artifact from `artifacts/contracts/RekaKarbon.sol/RekaKarbon.json` into the NestJS backend workspace (`apps/backend/` or `src/blockchain/abi/`).
 2. **Fee policy**: Active QBFT transactions use nominal non-zero fees. Deployment and application writes must obtain fees from the shared fee policy or relayer; do not hardcode `{ gasPrice: 0 }`.
 3. **Network safety**: Every write path must enforce the expected chain ID and contract allowlist before broadcast. The application must use only the non-validator RPC node.
 4. **Numeric Data Types**: High-precision token values or carbon units MUST use `bigint` or `ethers.BigNumberish` to avoid numeric overflow in JavaScript/TypeScript backend code.

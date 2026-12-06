@@ -1,0 +1,23 @@
+[project]
+name = "rekakarbon-actions"
+version = "0.1.0"
+description = "Lightweight CI/CD notification, audit, and security automation scripts for RekaKarbon"
+license = "Apache-2.0"
+authors = [
+    { name = "RekaKarbon Team" },
+]
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "jinja2>=3.1.0",
+    "certifi>=2024.0.0",
+]
+
+[project.scripts]
+ci-notifier = "ci_notifier.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ci_notifier/src/ci_notifier"]

@@ -43,7 +43,7 @@ If you cannot submit via GitHub Security Advisories, send an encrypted or direct
 
 To accelerate triage and verification, please include:
 
-- **Component Affected**: Specify whether the vulnerability affects the frontend (`client/`), NestJS API (`server/`), Besu smart contracts (`blockchain/`), or ML pipeline (`ml/`).
+- **Component Affected**: Specify whether the vulnerability affects the frontend (`apps/frontend/`), NestJS API (`apps/backend/`), Besu smart contracts (`blockchain/`), or ML pipeline (`ml/`).
 - **Severity & Impact**: Your estimate of the severity (Critical, High, Medium, Low) and potential real-world consequences (e.g., unauthorized token minting, authentication bypass, sensor spoofing).
 - **Steps to Reproduce**: Detailed, step-by-step instructions or scripts to reliably replicate the vulnerability.
 - **Proof of Concept (PoC)**: Minimal reproducible code snippet, transaction payload, or request trace.
@@ -75,7 +75,7 @@ RekaKarbon’s architecture encompasses four distinct technology layers, each wi
 - **Access Control & Reentrancy**: Violations of OpenZeppelin `AccessControl` roles (`DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `ORACLE_ROLE`) or reentrancy bugs in treasury settlement.
 - **QBFT Consensus Fault Tolerance**: Exploits affecting validator node communication or transaction mempool manipulation in the Hyperledger Besu cluster.
 
-### 2. ⚙️ Backend API & Database (`server/`)
+### 2. ⚙️ Backend API & Database (`apps/backend/`)
 
 - **Authentication & RBAC Bypass**: Vulnerabilities circumventing `JwtAuthGuard` or `RolesGuard` enabling unauthorized access across the four isolated portals (`KTH`, `EMITTER`, `AUDITOR`, `REGULATOR`).
 - **Cryptographic Envelope Integrity**: Tampering with standardized API response envelopes or forgery of SHA-256 verification hashes.
@@ -88,7 +88,7 @@ RekaKarbon’s architecture encompasses four distinct technology layers, each wi
 - **Adversarial Telemetry Spoofing**: Crafted inputs designed to systematically evade the Isolation Forest anomaly detector while reporting fraudulent emissions.
 - **Stoichiometric Calculation Subversion**: Exploiting numerical instability or physical unit boundary checks in combustion thermodynamics calculations.
 
-### 4. 🎨 Frontend Application (`client/`)
+### 4. 🎨 Frontend Application (`apps/frontend/`)
 
 - **Cross-Site Scripting (XSS)**: Malicious script execution through user-supplied project descriptions, audit remarks, or telemetry graphs.
 - **Client-Side Key Leakage**: Exposure of administrative credentials, private signing keys, or unredacted internal tokens in client bundles.
@@ -124,4 +124,4 @@ All engineers contributing code to RekaKarbon MUST follow these essential securi
 1. **Zero Secret Leaks**: Never commit `.env` files, private keys, Besu keystores, or database credentials. Use `.gitignore` and run pre-commit hooks (`husky` + `lint-staged`).
 2. **Deterministic Typing & Validation**: Validate all incoming DTOs using `class-validator` (server) and `zod` (client). Never rely solely on client-side validation for critical actions.
 3. **Smart Contract Auditing**: Run static analysis (`slither`) and Hardhat unit tests covering revert conditions and permission boundaries prior to opening pull requests.
-4. **Dependency Auditing**: Regularly run `pnpm audit` and `poetry run pip-audit` to detect known vulnerabilities in third-party libraries.
+4. **Dependency Auditing**: Regularly run `pnpm audit` and `uv run pip-audit` to detect known vulnerabilities in third-party libraries.

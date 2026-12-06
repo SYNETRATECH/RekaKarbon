@@ -53,16 +53,22 @@ def get_current_node_version(root_dir: Path = ROOT_DIR) -> str:
 
 
 def get_current_python_version(root_dir: Path = ROOT_DIR) -> str:
-    """Reads current target Python version from ml/pyproject.toml or default."""
-    pyproject = root_dir / "ml" / "pyproject.toml"
-    if pyproject.exists():
-        try:
-            content = pyproject.read_text(encoding="utf-8")
-            match = re.search(r'python_version\s*=\s*"([^"]+)"', content)
-            if match:
-                return match.group(1).strip()
-        except Exception:
-            pass
+    """Reads current target Python version from .python-version, root pyproject.toml, or default."""
+    py_version_file = root_dir / ".python-version"
+    if py_version_file.exists():
+        val = py_version_file.read_text(encoding="utf-8").strip()
+        if val:
+            return val
+
+    for pyproject in (root_dir / "pyproject.toml", root_dir / "ml" / "pyproject.toml"):
+        if pyproject.exists():
+            try:
+                content = pyproject.read_text(encoding="utf-8")
+                match = re.search(r'python_version\s*=\s*"([^"]+)"', content)
+                if match:
+                    return match.group(1).strip()
+            except Exception:
+                pass
 
     return "3.13"
 
@@ -229,18 +235,19 @@ def sync_node_version(new_version: str, root_dir: Path = ROOT_DIR) -> list[str]:
             pkg_json.write_text(updated, encoding="utf-8")
             modified_files.append("package.json")
 
-    # 3. server/Dockerfile
-    dockerfile = root_dir / "server" / "Dockerfile"
-    if dockerfile.exists():
-        content = dockerfile.read_text(encoding="utf-8")
-        updated = re.sub(
-            r"FROM node:[^\s-]+-alpine AS base",
-            f"FROM node:{new_version}-alpine AS base",
-            content,
-        )
-        if updated != content:
-            dockerfile.write_text(updated, encoding="utf-8")
-            modified_files.append("server/Dockerfile")
+    # 3. Dockerfiles (apps/backend/Dockerfile, apps/frontend/Dockerfile)
+    for rel_df in ("apps/backend/Dockerfile", "apps/frontend/Dockerfile"):
+        dockerfile = root_dir / rel_df
+        if dockerfile.exists():
+            content = dockerfile.read_text(encoding="utf-8")
+            updated = re.sub(
+                r"FROM node:[^\s-]+-alpine AS base",
+                f"FROM node:{new_version}-alpine AS base",
+                content,
+            )
+            if updated != content:
+                dockerfile.write_text(updated, encoding="utf-8")
+                modified_files.append(rel_df)
 
     # 4. Workflows (.github/workflows/*.yml)
     workflows_dir = root_dir / ".github" / "workflows"
@@ -261,23 +268,30 @@ def sync_python_version(new_version: str, root_dir: Path = ROOT_DIR) -> list[str
     cycle = ".".join(new_version.split(".")[:2]) if "." in new_version else new_version  # e.g. 3.13
     ruff_target = f"py{cycle.replace('.', '')}"  # e.g. py313
 
-    # 1. ml/pyproject.toml
-    pyproject = root_dir / "ml" / "pyproject.toml"
-    if pyproject.exists():
-        content = pyproject.read_text(encoding="utf-8")
-        updated = re.sub(
-            r'target-version\s*=\s*"[^"]+"',
-            f'target-version = "{ruff_target}"',
-            content,
-        )
-        updated = re.sub(
-            r'python_version\s*=\s*"[^"]+"',
-            f'python_version = "{cycle}"',
-            updated,
-        )
-        if updated != content:
-            pyproject.write_text(updated, encoding="utf-8")
-            modified_files.append("ml/pyproject.toml")
+    # 1. .python-version
+    py_version_file = root_dir / ".python-version"
+    if py_version_file.exists():
+        py_version_file.write_text(f"{cycle}\n", encoding="utf-8")
+        modified_files.append(".python-version")
+
+    # 2. Root pyproject.toml (fallback to ml/pyproject.toml if present)
+    for rel_path in ("pyproject.toml", "ml/pyproject.toml"):
+        pyproject = root_dir / rel_path
+        if pyproject.exists():
+            content = pyproject.read_text(encoding="utf-8")
+            updated = re.sub(
+                r'target-version\s*=\s*"[^"]+"',
+                f'target-version = "{ruff_target}"',
+                content,
+            )
+            updated = re.sub(
+                r'python_version\s*=\s*"[^"]+"',
+                f'python_version = "{cycle}"',
+                updated,
+            )
+            if updated != content:
+                pyproject.write_text(updated, encoding="utf-8")
+                modified_files.append(rel_path)
 
     # 2. Workflows (.github/workflows/*.yml)
     workflows_dir = root_dir / ".github" / "workflows"

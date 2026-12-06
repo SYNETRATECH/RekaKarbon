@@ -9,7 +9,7 @@ AI Agent Governance & Development Guide for the `ml/` subproject. See root [AGEN
 | Category               | Details                                                        |
 | :--------------------- | :------------------------------------------------------------- |
 | **Runtime**            | Python 3.13+                                                   |
-| **Package Manager**    | Poetry 2.x                                                     |
+| **Package Manager**    | uv 2.x                                                         |
 | **Data Validation**    | Pydantic v2 & Batch Validation Engine                          |
 | **Modeling Core**      | Scikit-Learn (Pipelines, Custom Transformers, IsolationForest) |
 | **Deployment Format**  | ONNX (`skl2onnx`, `onnxruntime`, `onnxruntime-node`)           |
@@ -22,20 +22,20 @@ AI Agent Governance & Development Guide for the `ml/` subproject. See root [AGEN
 ### Key Development Commands
 
 ```bash
-poetry install               # Install environment and all dependencies (including dev tools)
-poetry install --without dev # Install runtime dependencies only (lean Docker/production build)
-poetry run ruff format .     # Format all Python files (PEP 8, 100 cols)
-poetry run ruff check .      # Lint check with auto-fixes
-poetry run mypy src tests    # Static type analysis across package and tests
-poetry run pytest -v         # Run all tests across all testing suites
-poetry run preprocess        # Run batch schema validation, stratified split & feature registry CLI
-poetry run train             # Train IsolationForest on train.csv & export ONNX artifact
-poetry run eval              # Run model evaluation on test.csv & quality gate assessment
-poetry run pipeline          # Execute end-to-end MLOps workflow orchestrator CLI
-poetry run retrain           # Run continuous retraining with hybrid drift/schedule trigger
-poetry run retrain --dry-run # Check retraining triggers without swapping model artifacts
-poetry run retrain --force   # Force immediate retraining regardless of trigger state
-poetry run studio            # Launch Streamlit development studio
+uv sync               # Install environment and all dependencies (including dev tools)
+uv sync --without dev # Install runtime dependencies only (lean Docker/production build)
+uv run ruff format .     # Format all Python files (PEP 8, 100 cols)
+uv run ruff check .      # Lint check with auto-fixes
+uv run mypy src tests    # Static type analysis across package and tests
+uv run pytest -v         # Run all tests across all testing suites
+uv run preprocess        # Run batch schema validation, stratified split & feature registry CLI
+uv run train             # Train IsolationForest on train.csv & export ONNX artifact
+uv run eval              # Run model evaluation on test.csv & quality gate assessment
+uv run pipeline          # Execute end-to-end MLOps workflow orchestrator CLI
+uv run retrain           # Run continuous retraining with hybrid drift/schedule trigger
+uv run retrain --dry-run # Check retraining triggers without swapping model artifacts
+uv run retrain --force   # Force immediate retraining regardless of trigger state
+uv run studio            # Launch Streamlit development studio
 
 ```
 
@@ -100,11 +100,11 @@ ml/
 │       ├── retraining/         # CONTINUOUS RETRAINING PIPELINE
 │       │   ├── __init__.py
 │       │   ├── data_ingestion.py  # Production feedback pool ingestion & real/synthetic blending
-│       │   └── orchestrator.py    # Hybrid-trigger retraining orchestrator CLI (poetry run retrain)
+│       │   └── orchestrator.py    # Hybrid-trigger retraining orchestrator CLI (uv run retrain)
 │       └── studio/             # STREAMLIT PROTOTYPING STUDIO (MODULAR)
 │           ├── __init__.py
 │           ├── app.py             # Lean orchestrator dashboard entrypoint
-│           ├── cli.py             # Studio launcher entrypoint (poetry run studio)
+│           ├── cli.py             # Studio launcher entrypoint (uv run studio)
 │           ├── state.py           # Resource caching (@st.cache_resource, @st.cache_data)
 │           ├── presets.py         # Sector baseline & anomaly scenario domain math
 │           ├── components/        # Reusable UI component modules & Plotly builders
@@ -178,7 +178,7 @@ ml/
 
 ### 6. Verificator Decision Support Integration Contracts
 
-- The ML engine acts as an auditor copilot and outputs diagnostic metrics that feed into [`client/src/components/modals/LaporanAuditModal.tsx`](../client/src/components/modals/LaporanAuditModal.tsx) and [`server/src/audit/`](../server/src/audit/):
+- The ML engine acts as an auditor copilot and outputs diagnostic metrics that feed into [`apps/frontend/src/components/modals/LaporanAuditModal.tsx`](../apps/frontend/src/components/modals/LaporanAuditModal.tsx) and [`apps/backend/src/audit/`](../apps/backend/src/audit/):
   - `is_anomaly`: Boolean advisory flag.
   - `verdict`: `"PASS_VERIFIED"` | `"REJECT_ANOMALY"`.
   - `priority`: Urgency tier (`"critical"` | `"high"` | `"medium"` | `"low"`).
@@ -196,9 +196,9 @@ ml/
 
 Before submitting changes to `ml/`:
 
-1. Run `poetry run ruff format --check .` (or `pnpm ml:format:check`) -> Code formatting must be clean.
-2. Run `poetry run ruff check .` (or `pnpm ml:lint`) -> Zero lint errors/warnings.
-3. Run `poetry run mypy src tests` (or `pnpm ml:typecheck`) -> Zero typing errors.
-4. Run `poetry run pytest -v` (or `pnpm ml:test`) -> All 37 unit, evaluation, behavioral, performance, config, and ONNX parity tests MUST pass.
+1. Run `uv run ruff format --check .` (or `pnpm ml:format:check`) -> Code formatting must be clean.
+2. Run `uv run ruff check .` (or `pnpm ml:lint`) -> Zero lint errors/warnings.
+3. Run `uv run mypy src tests` (or `pnpm ml:typecheck`) -> Zero typing errors.
+4. Run `uv run pytest -v` (or `pnpm ml:test`) -> All 37 unit, evaluation, behavioral, performance, config, and ONNX parity tests MUST pass.
 5. Verify that `models/anomaly_pipeline.onnx` and `models/model_metadata.json` are updated if pipeline architecture changed.
-6. Test `poetry run streamlit run src/rekakarbon_ml/studio/app.py` (or `poetry run studio`) to ensure dashboard loads cleanly.
+6. Test `uv run streamlit run src/rekakarbon_ml/studio/app.py` (or `uv run studio`) to ensure dashboard loads cleanly.

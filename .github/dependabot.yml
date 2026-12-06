@@ -1,7 +1,17 @@
 version: 2
 updates:
   - package-ecosystem: 'docker'
-    directory: '/server'
+    directory: '/apps/backend'
+    schedule:
+      interval: 'weekly'
+    commit-message:
+      prefix: 'chore(docker)'
+    labels:
+      - 'security'
+      - 'dependencies'
+
+  - package-ecosystem: 'docker'
+    directory: '/apps/frontend'
     schedule:
       interval: 'weekly'
     commit-message:

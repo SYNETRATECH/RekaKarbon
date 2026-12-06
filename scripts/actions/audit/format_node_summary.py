@@ -67,7 +67,9 @@ def main() -> int:
         return 0
 
     formatted_items = [f"{pkg} ({sev})" for pkg, sev in unique_items[:5]]
-    summary_text = f"Detected {len(unique_items)} vulnerable package(s): {', '.join(formatted_items)}"
+    summary_text = (
+        f"Detected {len(unique_items)} vulnerable package(s): {', '.join(formatted_items)}"
+    )
     if len(unique_items) > 5:
         summary_text += f" and {len(unique_items) - 5} more."
 

@@ -1,13 +1,13 @@
 ---
 name: create-database-migration
 description: >
-  PostgreSQL database schema migration standards for RekaKarbon server layer (server/).
+  PostgreSQL database schema migration standards for RekaKarbon server layer (apps/backend/).
   Covers rollback safety, column type rules, foreign key indexing, lock safety, and validation.
 ---
 
 # PostgreSQL Database Migration Skill (RekaKarbon Server)
 
-Use this skill when designing, adding, or modifying PostgreSQL database migration scripts in the RekaKarbon backend (`server/`).
+Use this skill when designing, adding, or modifying PostgreSQL database migration scripts in the RekaKarbon backend (`apps/backend/`).
 
 ---
 
@@ -55,4 +55,4 @@ CREATE INDEX idx_carbon_offsets_project_id ON carbon_offsets(project_id);
 ## 3 — Production Lock Safety & Execution Check
 
 1. Avoid non-concurrent index creation on massive production tables (`CREATE INDEX CONCURRENTLY`).
-2. Run backend test suite (`pnpm server:test`) and typechecks (`pnpm server:typecheck`) after introducing schema changes.
+2. Run backend test suite (`pnpm backend:test`) and typechecks (`pnpm backend:typecheck`) after introducing schema changes.

@@ -5,7 +5,7 @@ description: Standardized API design, JSON representation, and specification gui
 
 # API Design & Specification Standards — RekaKarbon
 
-This skill defines essential rules and workflows for AI agents designing, specifying, or implementing HTTP/REST APIs and JSON contracts across the RekaKarbon monorepo (`client/` and `server/`).
+This skill defines essential rules and workflows for AI agents designing, specifying, or implementing HTTP/REST APIs and JSON contracts across the RekaKarbon monorepo (`apps/frontend/` and `apps/backend/`).
 
 ---
 
@@ -94,9 +94,9 @@ All error responses MUST return a standard error object with an HTTP error statu
 
 ## 🔄 4-Step API Specification & Implementation Workflow
 
-Whenever designing or implementing a new feature across `client/` and `server/`, follow this 4-step workflow:
+Whenever designing or implementing a new feature across `apps/frontend/` and `apps/backend/`, follow this 4-step workflow:
 
-### Step 1: Define TypeScript Data Interface (`client/src/types/<feature>.ts` & `server/src/types/<feature>.ts`)
+### Step 1: Define TypeScript Data Interface (`apps/frontend/src/types/<feature>.ts` & `apps/backend/src/types/<feature>.ts`)
 
 Define clean, machine-readable interfaces using strict native types without union fallbacks (`number | string`).
 
@@ -111,15 +111,15 @@ export interface EmissionReport {
 }
 ```
 
-### Step 2: Implement Backend DTO & Controller (`server/src/`)
+### Step 2: Implement Backend DTO & Controller (`apps/backend/src/`)
 
 Implement NestJS/Express DTO validation and controller returning the standard `{ success: true, data: T }` envelope.
 
-### Step 3: Implement Client Repository Service (`client/src/repositories/`)
+### Step 3: Implement Client Repository Service (`apps/frontend/src/repositories/`)
 
 Implement Repository pattern with dual support (`Mock...Repository` and `Api...Repository`), controlled by `VITE_USE_MOCK_DATA`.
 
-### Step 4: UI Dynamic Rendering (`client/src/`)
+### Step 4: UI Dynamic Rendering (`apps/frontend/src/`)
 
 Format raw numbers in UI views using centralized formatters from `@/lib/formatters` (`formatCurrency`, `formatCarbon`, `formatArea`, `formatQuantity`) and `@/lib/dates` (`formatDate`).
 

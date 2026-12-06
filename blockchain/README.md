@@ -30,7 +30,7 @@ flowchart TD
         RPC["Non-Validator RPC Node (App Traffic)"]
     end
 
-    subgraph Backend ["NestJS Backend (server/)"]
+    subgraph Backend ["NestJS Backend (apps/backend/)"]
         Oracle["Backend Oracle & Ethers.js v6"]
     end
 
@@ -165,8 +165,8 @@ pnpm run network:down
 
 When deploying or modifying contracts for backend consumption:
 
-1. **Extract ABI Artifact**: Copy `artifacts/contracts/RekaKarbon.sol/RekaKarbon.json` into the NestJS backend workspace (`server/src/blockchain/abi/`).
-2. **Environment Variables**: Configure in `server/.env`:
+1. **Extract ABI Artifact**: Copy `artifacts/contracts/RekaKarbon.sol/RekaKarbon.json` into the NestJS backend workspace (`apps/backend/src/blockchain/abi/`).
+2. **Environment Variables**: Configure in `apps/backend/.env`:
    ```env
    RPC_URL="http://127.0.0.1:8545"
    CARBON_TOKEN_ADDRESS="0x..."
@@ -193,8 +193,7 @@ blockchain/
 │   ├── preflight-qbft.ts    # RPC connectivity and block preflight check
 │   └── fund-wallet-credit.ts # Test account funding script
 ├── besu-config/             # Besu genesis templates and configuration
-├── networks/                # Network topology configs (local-qbft, legacy archive)
-├── docker-compose.qbft.yml  # Docker Compose definition for 4-node QBFT cluster
+├── networks/                # Network topology configs & legacy archive
 ├── hardhat.config.ts        # Hardhat configuration (Solidity 0.8.24, EVM paris)
 ├── package.json             # Blockchain package manifest and scripts
 ├── AGENTS.md                # AI agent governance rules and coding standards

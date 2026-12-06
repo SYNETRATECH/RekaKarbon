@@ -94,9 +94,15 @@ class TestCheckRuntimes(unittest.TestCase):
                 '{\n  "engines": {\n    "node": "24.15.0"\n  }\n}\n', encoding="utf-8"
             )
 
-            server_dir = tmp_path / "server"
-            server_dir.mkdir(parents=True)
-            (server_dir / "Dockerfile").write_text(
+            backend_dir = tmp_path / "apps" / "backend"
+            backend_dir.mkdir(parents=True)
+            (backend_dir / "Dockerfile").write_text(
+                "FROM node:24.15.0-alpine AS base\nWORKDIR /app\n", encoding="utf-8"
+            )
+
+            frontend_dir = tmp_path / "apps" / "frontend"
+            frontend_dir.mkdir(parents=True)
+            (frontend_dir / "Dockerfile").write_text(
                 "FROM node:24.15.0-alpine AS base\nWORKDIR /app\n", encoding="utf-8"
             )
 
@@ -108,7 +114,7 @@ class TestCheckRuntimes(unittest.TestCase):
             )
 
             modified = sync_node_version("24.22.1", root_dir=tmp_path)
-            self.assertEqual(len(modified), 4)
+            self.assertEqual(len(modified), 5)
 
             self.assertEqual((tmp_path / ".nvmrc").read_text(encoding="utf-8").strip(), "24.22.1")
             self.assertIn(
@@ -116,7 +122,11 @@ class TestCheckRuntimes(unittest.TestCase):
             )
             self.assertIn(
                 "FROM node:24.22.1-alpine AS base",
-                (server_dir / "Dockerfile").read_text(encoding="utf-8"),
+                (backend_dir / "Dockerfile").read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                "FROM node:24.22.1-alpine AS base",
+                (frontend_dir / "Dockerfile").read_text(encoding="utf-8"),
             )
             self.assertIn(
                 "node-version: 24.22.1", (wf_dir / "test.yml").read_text(encoding="utf-8")
@@ -126,9 +136,8 @@ class TestCheckRuntimes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_path = Path(tmp_dir)
 
-            ml_dir = tmp_path / "ml"
-            ml_dir.mkdir(parents=True)
-            (ml_dir / "pyproject.toml").write_text(
+            (tmp_path / ".python-version").write_text("3.13\n", encoding="utf-8")
+            (tmp_path / "pyproject.toml").write_text(
                 '[tool.ruff]\ntarget-version = "py313"\n\n[tool.mypy]\npython_version = "3.13"\n',
                 encoding="utf-8",
             )
@@ -141,9 +150,12 @@ class TestCheckRuntimes(unittest.TestCase):
             )
 
             modified = sync_python_version("3.14", root_dir=tmp_path)
-            self.assertEqual(len(modified), 2)
+            self.assertEqual(len(modified), 3)
 
-            pyproject_content = (ml_dir / "pyproject.toml").read_text(encoding="utf-8")
+            self.assertEqual(
+                (tmp_path / ".python-version").read_text(encoding="utf-8").strip(), "3.14"
+            )
+            pyproject_content = (tmp_path / "pyproject.toml").read_text(encoding="utf-8")
             self.assertIn('target-version = "py314"', pyproject_content)
             self.assertIn('python_version = "3.14"', pyproject_content)
             self.assertIn("python-version: '3.14'", (wf_dir / "ci.yml").read_text(encoding="utf-8"))

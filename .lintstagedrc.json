@@ -1,6 +1,6 @@
 {
-  "client/**/*.{js,jsx,ts,tsx}": ["pnpm --filter ./client exec oxlint --fix", "prettier --write"],
-  "server/**/*.ts": ["pnpm --filter ./server exec eslint --fix", "prettier --write"],
+  "apps/frontend/**/*.{js,jsx,ts,tsx}": ["pnpm --filter ./apps/frontend exec oxlint --fix", "prettier --write"],
+  "apps/backend/**/*.ts": ["pnpm --filter ./apps/backend exec eslint --fix", "prettier --write"],
   "blockchain/**/*.{js,ts}": ["prettier --write"],
   "*.{json,md,yml,yaml}": ["prettier --write"]
 }

@@ -39,7 +39,7 @@ flowchart TD
         Modal["Audit Modal (LaporanAuditModal.tsx)"]
     end
 
-    subgraph Server ["Server (NestJS Backend - server/)"]
+    subgraph Server ["Server (NestJS Backend - apps/backend/)"]
         AuditCtrl["AuditController: POST /audit/evaluate-emission"]
         TSFeature["EmissionFeatureEngineer (20-Dim Feature Extractor)"]
         NodeOnnx["onnxruntime-node Engine (In-Process Execution)"]
@@ -134,7 +134,7 @@ ml/
 │       ├── retraining/         # CONTINUOUS RETRAINING PIPELINE
 │       │   ├── __init__.py
 │       │   ├── data_ingestion.py  # Production feedback pool ingestion & real/synthetic blending
-│       │   └── orchestrator.py    # Hybrid-trigger retraining orchestrator CLI (poetry run retrain)
+│       │   └── orchestrator.py    # Hybrid-trigger retraining orchestrator CLI (uv run retrain)
 │       └── studio/             # STREAMLIT PROTOTYPING STUDIO
 │           ├── __init__.py
 │           ├── app.py             # Multi-scope development studio dashboard
@@ -160,24 +160,24 @@ ml/
 
 ```bash
 # Linter (Ruff)
-poetry run ruff check .
+uv run ruff check .
 
 # Formatter (Ruff)
-poetry run ruff format .
+uv run ruff format .
 
 # Static Type Checker (Mypy)
-poetry run mypy src tests
+uv run mypy src tests
 
 # Complete Pytest Suite (51 Tests across 9 Suites)
-poetry run pytest -v
+uv run pytest -v
 
-# Registered Poetry Console Entrypoints
-poetry run preprocess  # Batch schema validation, stratified split & feature registry CLI
-poetry run train       # Retrain IsolationForest & export ONNX artifact
-poetry run eval        # Model evaluation & quality gate assessment
-poetry run pipeline    # Execute end-to-end MLOps workflow orchestrator CLI
-poetry run studio      # Interactive Streamlit prototyping studio
-poetry run retrain     # Hybrid-trigger continuous retraining CLI
+# Registered uv Console Entrypoints
+uv run preprocess  # Batch schema validation, stratified split & feature registry CLI
+uv run train       # Retrain IsolationForest & export ONNX artifact
+uv run eval        # Model evaluation & quality gate assessment
+uv run pipeline    # Execute end-to-end MLOps workflow orchestrator CLI
+uv run studio      # Interactive Streamlit prototyping studio
+uv run retrain     # Hybrid-trigger continuous retraining CLI
 
 # Monorepo Shortcuts (From Repository Root)
 pnpm ml:lint
@@ -514,7 +514,7 @@ flowchart LR
     end
 
     subgraph Stage3 ["Stage 3: Production Serving"]
-        ScenarioCLI --> NestServer["server/ (NestJS Backend)"]
+        ScenarioCLI --> NestServer["apps/backend/ (NestJS Backend)"]
         NestServer --> InProcess["onnxruntime-node (In-Process C++ Engine)"]
         InProcess --> Sub2ms["Zero Network Hops (< 2 ms Latency)"]
     end
@@ -589,17 +589,17 @@ Before deploying model updates to backend servers, domain experts, machine learn
 ```bash
 # Launch interactive Streamlit studio locally
 cd ml
-poetry run studio
+uv run studio
 ```
 
 ---
 
 #### Stage 3: Production In-Process Serving (Node.js / NestJS Backend)
 
-Rather than running an external Python Flask/FastAPI microservice—which introduces serialization overhead, network latency (30–50 ms), and inter-service failure points—the production NestJS backend ([`server/src/audit/`](../server/src/audit/)) executes the model **directly in-process** using `onnxruntime-node`:
+Rather than running an external Python Flask/FastAPI microservice—which introduces serialization overhead, network latency (30–50 ms), and inter-service failure points—the production NestJS backend ([`apps/backend/src/audit/`](../apps/backend/src/audit/)) executes the model **directly in-process** using `onnxruntime-node`:
 
 - **Zero Network Latency**: C++ ONNX engine bindings run inside the Node.js event loop, completing end-to-end multi-scope anomaly audits in **$< 2\text{ ms}$**.
-- **Synchronized Feature Engineering**: The backend [`EmissionFeatureEngineer`](../server/src/audit/ml-feature-engineer.ts) derives the exact same 20-dimensional physics tensor ($[1, 20]$ float32), ensuring zero train/serving skew.
+- **Synchronized Feature Engineering**: The backend [`EmissionFeatureEngineer`](../apps/backend/src/audit/ml-feature-engineer.ts) derives the exact same 20-dimensional physics tensor ($[1, 20]$ float32), ensuring zero train/serving skew.
 
 ```typescript
 import { Injectable, OnModuleInit } from '@nestjs/common';
@@ -676,13 +676,13 @@ Before promoting any model release to staging, developers can dry-run and stress
 
 ```bash
 # Dry-run audit on a single enterprise scenario
-poetry run python -m rekakarbon_ml.simulation.scenario_runner --scenario data/scenarios/company_semen_heavy_industry.json
+uv run python -m rekakarbon_ml.simulation.scenario_runner --scenario data/scenarios/company_semen_heavy_industry.json
 
 # Batch dry-run across all 6 golden industry archetypes
-poetry run python -m rekakarbon_ml.simulation.scenario_runner --all
+uv run python -m rekakarbon_ml.simulation.scenario_runner --all
 
 # Machine-readable JSON output for automated integration testing
-poetry run python -m rekakarbon_ml.simulation.scenario_runner --scenario data/scenarios/company_greenwashing_fraud.json --json
+uv run python -m rekakarbon_ml.simulation.scenario_runner --scenario data/scenarios/company_greenwashing_fraud.json --json
 ```
 
 ### Supported Golden Industry Archetype Fixtures (`ml/data/scenarios/`):

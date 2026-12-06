@@ -14,7 +14,7 @@ except ImportError:
 
 
 def extract_parents_from_lock(target_pkgs: list[str], lock_path: Path) -> list[str]:
-    """Inspects poetry.lock and returns direct parent packages declaring any target_pkgs."""
+    """Inspects uv.lock (or poetry.lock) and returns direct parent packages declaring any target_pkgs."""
     if not lock_path.exists() or tomllib is None:
         return []
 
@@ -32,8 +32,18 @@ def extract_parents_from_lock(target_pkgs: list[str], lock_path: Path) -> list[s
             if not pkg_name or pkg_name.lower() in targets:
                 continue
 
-            deps = pkg.get("dependencies", {})
-            dep_names = {k.lower() for k in deps.keys()}
+            deps = pkg.get("dependencies", [])
+            if isinstance(deps, dict):
+                dep_names = {k.lower() for k in deps.keys()}
+            elif isinstance(deps, list):
+                dep_names = {
+                    str(d.get("name", "")).lower()
+                    for d in deps
+                    if isinstance(d, dict) and d.get("name")
+                }
+            else:
+                dep_names = set()
+
             if any(t in dep_names for t in targets):
                 parents.append(pkg_name)
 
@@ -52,7 +62,9 @@ def main() -> int:
         for item in targets_raw:
             flat_targets.extend(item.replace(",", " ").split())
 
-        lock_path = Path("poetry.lock")
+        lock_path = Path("uv.lock")
+        if not lock_path.exists() and Path("poetry.lock").exists():
+            lock_path = Path("poetry.lock")
         if not lock_path.exists() and Path("ml/poetry.lock").exists():
             lock_path = Path("ml/poetry.lock")
 
