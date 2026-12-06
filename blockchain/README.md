@@ -193,8 +193,7 @@ blockchain/
 │   ├── preflight-qbft.ts    # RPC connectivity and block preflight check
 │   └── fund-wallet-credit.ts # Test account funding script
 ├── besu-config/             # Besu genesis templates and configuration
-├── networks/                # Network topology configs (local-qbft, legacy archive)
-├── docker-compose.qbft.yml  # Docker Compose definition for 4-node QBFT cluster
+├── networks/                # Network topology configs & legacy archive
 ├── hardhat.config.ts        # Hardhat configuration (Solidity 0.8.24, EVM paris)
 ├── package.json             # Blockchain package manifest and scripts
 ├── AGENTS.md                # AI agent governance rules and coding standards

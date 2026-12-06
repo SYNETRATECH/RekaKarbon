@@ -22,7 +22,7 @@ This guide defines the end-to-end development standards, git workflows, architec
   - [Environment Variables & Zero Secrets](#environment-variables--zero-secrets)
   - [Database Management (Prisma ORM)](#database-management-prisma-orm)
   - [Smart Contracts & Blockchain (Hardhat)](#smart-contracts--blockchain-hardhat)
-  - [Machine Learning Runtime (uv & ONNX)](#machine-learning-runtime-poetry--onnx)
+  - [Machine Learning Runtime (uv & ONNX)](#machine-learning-runtime-uv--onnx)
 - [Sub-Project Architecture & Coding Standards](#-sub-project-architecture--coding-standards)
   - [1. Frontend / Client (`apps/frontend/`)](#1-frontend--client-client)
   - [2. Backend / Server (`apps/backend/`)](#2-backend--server-server)
@@ -104,18 +104,18 @@ If you would like to request or build a new feature, use the [Feature Request Fo
 RekaKarbon is an orchestrated polyglot monorepo:
 
 - **TypeScript Workspaces** (`apps/frontend/`, `apps/backend/`, `blockchain/`) managed by **pnpm workspaces**.
-- **Python ML Engine & Notifiers** (`ml/`, `scripts/actions/ci_notifier/`) managed by **uv**.
-- **Hyperledger Besu QBFT** private blockchain network and local Docker infrastructure.
+- **Python ML Engine & Action Scripts** (`ml/`, `scripts/actions/`) managed by **uv workspaces** (`pyproject.toml` + `uv.lock`).
+- **Centralized Docker Compose** (`docker-compose.yml`) with `dev`, `prod`, `migrate`, `blockchain`, and `storage` profiles.
 
 ### Prerequisites
 
-| Tool                 | Recommended Version                            | Purpose                                 |
-| :------------------- | :--------------------------------------------- | :-------------------------------------- |
-| **Node.js**          | `>= 24.15.0` (see [`.nvmrc`](.nvmrc))          | JavaScript runtime                      |
-| **pnpm**             | `11.22.0` (`packageManager` in `package.json`) | Monorepo package manager                |
-| **Python**           | `>= 3.12`                                      | Machine learning engine & scripts       |
-| **uv**               | `>= 1.8.0`                                     | Python dependency & virtualenv manager  |
-| **Docker & Compose** | Recent version                                 | Local PostgreSQL, MinIO, and Besu nodes |
+| Tool                 | Recommended Version                                  | Purpose                             |
+| :------------------- | :--------------------------------------------------- | :---------------------------------- |
+| **Node.js**          | `>= 24.15.0` (see [`.nvmrc`](.nvmrc))                | JavaScript runtime                  |
+| **pnpm**             | `11.22.0` (`packageManager` in `package.json`)       | Monorepo package manager            |
+| **Python**           | `>= 3.12` (see [`.python-version`](.python-version)) | Machine learning engine & scripts   |
+| **uv**               | `>= 0.5.0`                                           | Unified Python workspace manager    |
+| **Docker & Compose** | v2.20+                                               | Containerized app, DB, MinIO & Besu |
 
 ### Dependency Installation
 
@@ -123,8 +123,8 @@ RekaKarbon is an orchestrated polyglot monorepo:
 # 1. Install Node.js dependencies across all workspaces
 pnpm install
 
-# 2. Install Python ML dependencies in ml/
-poetry --directory ./ml install
+# 2. Sync the unified Python workspace (ml + scripts/actions)
+uv sync --all-packages
 ```
 
 ### Running the Applications Locally
@@ -140,7 +140,8 @@ pnpm frontend:dev      # React Router frontend on http://localhost:5173
 
 ### Environment Variables & Zero Secrets
 
-- Every subproject provides a `.env.example` template:
+- Every subproject and root Compose provides a `.env.example` template:
+  - `.env.example` (Root Docker Compose stack variables)
   - `apps/frontend/.env.example` (`VITE_USE_MOCK_DATA=true`)
   - `apps/backend/.env.example` (`DATABASE_URL`, `JWT_SECRET`, `RPC_URL`, `MINIO_*`)
   - `blockchain/.env.example` (`BESU_RPC_URL`, `PRIVATE_KEY`)

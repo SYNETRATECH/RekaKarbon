@@ -150,12 +150,16 @@ Here is how the project folders are arranged and how information flows between t
 
 ```
 RekaKarbon/
-├── apps/frontend/          # 🎨 Frontend Web App: User interfaces for farmers, industry, auditors & regulators
-├── apps/backend/          # ⚙️ Backend API: Coordinates business logic, database, AI inference & blockchain
+├── apps/
+│   ├── frontend/    # 🎨 Frontend Web App: User interfaces for farmers, industry, auditors & regulators
+│   └── backend/     # ⚙️ Backend API: Coordinates business logic, database, AI inference & blockchain
 ├── blockchain/      # ⛓️ Smart Contracts & Network: Consortium ledger for tamper-proof carbon tokenization
 ├── ml/              # 🌿 AI/ML Engine: Scientific GHG Protocol validation & anomaly detection pipelines
+├── scripts/actions/ # 🤖 CI/CD & Security Automation: Python notifier, runtime sentinel & audit scripts
 ├── assets/data/     # 📊 Official Benchmark Data: BPS, KLHK, ESDM reference statistics & sector priors
-└── .agents/skills/  # 🤖 Shared Standards: Specifications and automated coding guidelines
+├── docker-compose.yml # 🐳 Centralized multi-profile Docker Compose (dev, prod, blockchain, storage)
+├── pyproject.toml   # 🐍 Unified uv Python workspace configuration (ml + scripts/actions)
+└── .agents/skills/  # 📐 Shared Standards: Specifications and automated coding guidelines
 ```
 
 ```mermaid
@@ -197,8 +201,8 @@ Every sub-project maintains dedicated documentation: a **`README.md`** tailored 
 
 | Sub-Project             | Human Overview & Guide                             | AI Agent Rules & Architecture                      | Technology Stack                                                      |
 | :---------------------- | :------------------------------------------------- | :------------------------------------------------- | :-------------------------------------------------------------------- |
-| **🎨 Client**           | [apps/frontend/README.md](apps/frontend/README.md) | [apps/frontend/AGENTS.md](apps/frontend/AGENTS.md) | React 19, React Router v7, Tailwind CSS v4, Zustand, Lucide, Recharts |
-| **⚙️ Server**           | [apps/backend/README.md](apps/backend/README.md)   | [apps/backend/AGENTS.md](apps/backend/AGENTS.md)   | NestJS 11, Prisma 7, PostgreSQL, `onnxruntime-node`, Ethers.js v6     |
+| **🎨 Frontend**         | [apps/frontend/README.md](apps/frontend/README.md) | [apps/frontend/AGENTS.md](apps/frontend/AGENTS.md) | React 19, React Router v7, Tailwind CSS v4, Zustand, Lucide, Recharts |
+| **⚙️ Backend**          | [apps/backend/README.md](apps/backend/README.md)   | [apps/backend/AGENTS.md](apps/backend/AGENTS.md)   | NestJS 11, Prisma 7, PostgreSQL, `onnxruntime-node`, Ethers.js v6     |
 | **⛓️ Blockchain**       | [blockchain/README.md](blockchain/README.md)       | [blockchain/AGENTS.md](blockchain/AGENTS.md)       | Solidity 0.8.24, OpenZeppelin v5.0.0, Hardhat, Hyperledger Besu QBFT  |
 | **🌿 Machine Learning** | [ml/README.md](ml/README.md)                       | [ml/AGENTS.md](ml/AGENTS.md)                       | Python 3.13, Scikit-Learn, ONNX Runtime, Pydantic, Streamlit          |
 
@@ -210,33 +214,49 @@ Every sub-project maintains dedicated documentation: a **`README.md`** tailored 
 
 - **Node.js**: `24.15.0`
 - **Package Manager**: `pnpm 11.22.0`
-- **Python**: `3.13+` with [uv](https://python-poetry.org/) (for ML training)
-- **Docker & Docker Compose**: v2.20+ (for PostgreSQL and the local Besu QBFT cluster)
+- **Python**: `3.13+` with [uv](https://docs.astral.sh/uv/) (for unified Python workspace: `ml/` & `scripts/actions/`)
+- **Docker & Docker Compose**: v2.20+ (centralized root `docker-compose.yml` for PostgreSQL, Backend, Frontend, and optional Besu/MinIO)
 
 ### 1. Installation
 
-Install all monorepo dependencies across `client`, `server`, and `blockchain`:
+Install all Node.js workspaces (`apps/frontend`, `apps/backend`, `blockchain`) and the unified Python workspace (`ml`, `scripts/actions`):
 
 ```bash
 pnpm install
+uv sync --all-packages
 ```
 
 ### 2. Running Local Development
 
-Run the frontend client and backend server concurrently:
+Run the frontend and backend concurrently on your host:
 
 ```bash
 # Starts both NestJS backend (http://localhost:3000) and React frontend (http://localhost:5173)
 pnpm dev
 ```
 
+Or run the containerized stack via the centralized root `docker-compose.yml`:
+
+```bash
+cp .env.example .env
+
+# Development stack (Postgres + auto Prisma migrations + hot-reload backend & frontend)
+pnpm docker:dev
+
+# Production containers (Postgres + migrations + NestJS + Nginx SPA)
+pnpm docker:prod
+
+# Full stack including local Besu EVM node & MinIO S3 storage
+pnpm docker:full
+```
+
 Or run individual subprojects independently:
 
 ```bash
-# Run Frontend Client only
+# Run Frontend only
 pnpm frontend:dev
 
-# Run Backend Server only
+# Run Backend only
 pnpm backend:dev
 
 # Run ML Interactive Studio (http://localhost:8501)
@@ -254,7 +274,7 @@ pnpm format:check
 # 2. Typecheck across all TypeScript and Python packages
 pnpm typecheck
 
-# 3. Client & Server Contract Tests
+# 3. Frontend & Backend Contract Tests
 pnpm test:contracts
 
 # 4. Subproject Unit Tests
