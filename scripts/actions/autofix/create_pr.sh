@@ -15,7 +15,7 @@ git config user.email "github-actions[bot]@users.noreply.github.com"
 git checkout ml/models/ ml/data/ 2>/dev/null || true
 
 # Explicitly stage only dependency manifests, lockfiles, and slither config
-for file in package.json pnpm-lock.yaml ml/pyproject.toml ml/poetry.lock blockchain/slither.config.json; do
+for file in package.json pnpm-lock.yaml pyproject.toml uv.lock ml/pyproject.toml scripts/actions/pyproject.toml blockchain/slither.config.json; do
   if [ -f "$file" ]; then
     git add "$file"
   fi
@@ -31,14 +31,7 @@ git checkout -B "$BRANCH_NAME"
 git commit --no-verify -m "fix(security): dynamic automated vulnerability remediation"
 git push --force origin "$BRANCH_NAME"
 
-PYTHON_BIN="python3"
-if [ -f "ml/.venv/bin/python" ]; then
-  PYTHON_BIN="ml/.venv/bin/python"
-elif [ -f "ml/.venv/Scripts/python.exe" ]; then
-  PYTHON_BIN="ml/.venv/Scripts/python.exe"
-fi
-
-BODY=$("$PYTHON_BIN" scripts/actions/security/templates_engine.py --pr --repo "${REPO}" --run-id "${RUN_ID}" --target "${TARGET}")
+BODY=$(uv run --package rekakarbon-actions python scripts/actions/security/templates_engine.py --pr --repo "${REPO}" --run-id "${RUN_ID}" --target "${TARGET}")
 
 echo "Creating pull request with base branch: $BASE_BRANCH..."
 if PR_URL=$(gh pr create \

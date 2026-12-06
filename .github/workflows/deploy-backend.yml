@@ -98,12 +98,16 @@ jobs:
           mkdir -p bundle/apps/backend/src
           cp -r apps/backend/src/storage bundle/apps/backend/src/storage 2>/dev/null || true
 
-          mkdir -p bundle/ml/models bundle/ml/src bundle/ml/data
+          cp .python-version bundle/ 2>/dev/null || true
+          cp pyproject.toml bundle/ 2>/dev/null || true
+          cp uv.lock bundle/ 2>/dev/null || true
+
+          mkdir -p bundle/ml/models bundle/ml/src bundle/ml/data bundle/scripts/actions
           cp -r ml/models/* bundle/ml/models/ 2>/dev/null || true
           cp -r ml/src/* bundle/ml/src/ 2>/dev/null || true
           cp -r ml/data/* bundle/ml/data/ 2>/dev/null || true
           cp ml/pyproject.toml bundle/ml/ 2>/dev/null || true
-          cp ml/poetry.lock bundle/ml/ 2>/dev/null || true
+          cp scripts/actions/pyproject.toml bundle/scripts/actions/ 2>/dev/null || true
 
           tar -czf "rekakarbon-backend-${RELEASE_ID}.tar.gz" -C bundle .
 

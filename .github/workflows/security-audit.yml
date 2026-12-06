@@ -94,23 +94,16 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Install Security Script Dependencies
-        run: pip install jinja2
-
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
         with:
-          version: 2.4.1
-          virtualenvs-create: true
-          virtualenvs-in-project: true
-          installer-parallel: true
+          enable-cache: true
 
       - name: Install Monorepo Node Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install ML Python Dependencies
-        working-directory: ./ml
-        run: poetry install --no-interaction
+      - name: Install Python Workspace Dependencies
+        run: uv sync --frozen --all-packages
 
       - name: Setup & Run Slither Smart Contract Analysis
         id: slither_audit
@@ -137,15 +130,14 @@ jobs:
           python3 scripts/actions/audit/format_node_summary.py "$AUDIT_LEVEL" pnpm-audit.json
           cat pnpm-audit-report.txt | tail -n 40 || true
 
-      - name: Run Baseline Python ML Security Audit
+      - name: Run Baseline Python Workspace Security Audit
         id: python_audit
-        working-directory: ./ml
         continue-on-error: true
         run: |
-          poetry run pip-audit --skip-editable > ml-audit-report.txt 2>&1 || true
-          poetry run pip-audit --format json --skip-editable > ml-audit.json 2>/dev/null || true
-          python3 ../scripts/actions/audit/format_python_summary.py ml-audit.json
-          cat ml-audit-report.txt | tail -n 40 || true
+          uv run pip-audit --skip-editable > ml/ml-audit-report.txt 2>&1 || true
+          uv run pip-audit --format json --skip-editable > ml/ml-audit.json 2>/dev/null || true
+          uv run --package rekakarbon-actions python scripts/actions/audit/format_python_summary.py ml/ml-audit.json
+          cat ml/ml-audit-report.txt | tail -n 40 || true
 
       - name: Evaluate Baseline Findings
         id: check_baseline
@@ -180,8 +172,7 @@ jobs:
 
       - name: Verify Python ML Quality Gates
         if: steps.check_baseline.outputs.has_vulns == 'true' || github.event_name == 'workflow_dispatch'
-        working-directory: ./ml
-        run: poetry run pytest -q || echo "Tests completed"
+        run: uv run --directory ml --package rekakarbon-ml pytest -q || echo "Tests completed"
 
       - name: Verify Node Types Quality Gates
         if: steps.check_baseline.outputs.has_vulns == 'true' || github.event_name == 'workflow_dispatch'
@@ -194,7 +185,7 @@ jobs:
       - name: Check for Remediated Changes
         id: check_changes
         run: |
-          if [ -n "$(git status --porcelain package.json pnpm-lock.yaml ml/pyproject.toml ml/poetry.lock blockchain/slither.config.json)" ]; then
+          if [ -n "$(git status --porcelain package.json pnpm-lock.yaml pyproject.toml uv.lock ml/pyproject.toml scripts/actions/pyproject.toml blockchain/slither.config.json)" ]; then
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
             echo "Remediated changes detected:"
             git status --short
@@ -227,13 +218,13 @@ jobs:
           AUDIT_LEVEL="${{ inputs.audit_level || 'high' }}"
           pnpm audit --audit-level "$AUDIT_LEVEL" --ignore-unfixable > pnpm-audit-after.txt 2>&1 || true
           pnpm audit --audit-level "$AUDIT_LEVEL" --json --ignore-unfixable > pnpm-audit-after.json 2>/dev/null || true
-          poetry --directory ./ml run pip-audit --format json --skip-editable > ml-audit-after.json 2>/dev/null || true
+          uv run pip-audit --format json --skip-editable > ml-audit-after.json 2>/dev/null || true
 
       - name: Audit Language Runtimes (Node.js & Python Lifecycle)
         id: runtime_audit
         continue-on-error: true
         run: |
-          python3 scripts/actions/security/check_runtimes.py --output runtime-audit.json
+          uv run --package rekakarbon-actions python scripts/actions/security/check_runtimes.py --output runtime-audit.json
 
       - name: Scan Backend Dockerfile with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
@@ -253,7 +244,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
-          python3 scripts/actions/security/manage_issues.py \
+          uv run --package rekakarbon-actions python scripts/actions/security/manage_issues.py \
             --baseline-node-audit pnpm-audit.json \
             --baseline-python-audit ml/ml-audit.json \
             --node-audit pnpm-audit-after.json \
@@ -299,7 +290,7 @@ jobs:
           BC_STATUS: ${{ steps.slither_audit.outputs.status || 'clean' }}
           BC_SUMMARY: ${{ steps.slither_audit.outputs.summary || 'Blockchain smart contract audit clean or skipped.' }}
         run: |
-          PYTHONPATH=scripts/actions/ci_notifier/src python3 -m ci_notifier.cli
+          uv run --package rekakarbon-actions ci-notifier
 
       - name: Evaluate Final Status Gate
         if: inputs.fail_on_vuln == true || inputs.fail_on_vuln == 'true'

@@ -124,4 +124,4 @@ All engineers contributing code to RekaKarbon MUST follow these essential securi
 1. **Zero Secret Leaks**: Never commit `.env` files, private keys, Besu keystores, or database credentials. Use `.gitignore` and run pre-commit hooks (`husky` + `lint-staged`).
 2. **Deterministic Typing & Validation**: Validate all incoming DTOs using `class-validator` (server) and `zod` (client). Never rely solely on client-side validation for critical actions.
 3. **Smart Contract Auditing**: Run static analysis (`slither`) and Hardhat unit tests covering revert conditions and permission boundaries prior to opening pull requests.
-4. **Dependency Auditing**: Regularly run `pnpm audit` and `poetry run pip-audit` to detect known vulnerabilities in third-party libraries.
+4. **Dependency Auditing**: Regularly run `pnpm audit` and `uv run pip-audit` to detect known vulnerabilities in third-party libraries.

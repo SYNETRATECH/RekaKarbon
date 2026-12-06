@@ -195,12 +195,12 @@ graph TD
 
 Every sub-project maintains dedicated documentation: a **`README.md`** tailored for human engineers and contributors, and an **`AGENTS.md`** containing strict architectural rules and quality gates for AI coding agents:
 
-| Sub-Project             | Human Overview & Guide                       | AI Agent Rules & Architecture                | Technology Stack                                                      |
-| :---------------------- | :------------------------------------------- | :------------------------------------------- | :-------------------------------------------------------------------- |
-| **🎨 Client**           | [apps/frontend/README.md](apps/frontend/README.md)         | [apps/frontend/AGENTS.md](apps/frontend/AGENTS.md)         | React 19, React Router v7, Tailwind CSS v4, Zustand, Lucide, Recharts |
-| **⚙️ Server**           | [apps/backend/README.md](apps/backend/README.md)         | [apps/backend/AGENTS.md](apps/backend/AGENTS.md)         | NestJS 11, Prisma 7, PostgreSQL, `onnxruntime-node`, Ethers.js v6     |
-| **⛓️ Blockchain**       | [blockchain/README.md](blockchain/README.md) | [blockchain/AGENTS.md](blockchain/AGENTS.md) | Solidity 0.8.24, OpenZeppelin v5.0.0, Hardhat, Hyperledger Besu QBFT  |
-| **🌿 Machine Learning** | [ml/README.md](ml/README.md)                 | [ml/AGENTS.md](ml/AGENTS.md)                 | Python 3.13, Scikit-Learn, ONNX Runtime, Pydantic, Streamlit          |
+| Sub-Project             | Human Overview & Guide                             | AI Agent Rules & Architecture                      | Technology Stack                                                      |
+| :---------------------- | :------------------------------------------------- | :------------------------------------------------- | :-------------------------------------------------------------------- |
+| **🎨 Client**           | [apps/frontend/README.md](apps/frontend/README.md) | [apps/frontend/AGENTS.md](apps/frontend/AGENTS.md) | React 19, React Router v7, Tailwind CSS v4, Zustand, Lucide, Recharts |
+| **⚙️ Server**           | [apps/backend/README.md](apps/backend/README.md)   | [apps/backend/AGENTS.md](apps/backend/AGENTS.md)   | NestJS 11, Prisma 7, PostgreSQL, `onnxruntime-node`, Ethers.js v6     |
+| **⛓️ Blockchain**       | [blockchain/README.md](blockchain/README.md)       | [blockchain/AGENTS.md](blockchain/AGENTS.md)       | Solidity 0.8.24, OpenZeppelin v5.0.0, Hardhat, Hyperledger Besu QBFT  |
+| **🌿 Machine Learning** | [ml/README.md](ml/README.md)                       | [ml/AGENTS.md](ml/AGENTS.md)                       | Python 3.13, Scikit-Learn, ONNX Runtime, Pydantic, Streamlit          |
 
 ---
 
@@ -210,7 +210,7 @@ Every sub-project maintains dedicated documentation: a **`README.md`** tailored 
 
 - **Node.js**: `24.15.0`
 - **Package Manager**: `pnpm 11.22.0`
-- **Python**: `3.13+` with [Poetry](https://python-poetry.org/) (for ML training)
+- **Python**: `3.13+` with [uv](https://python-poetry.org/) (for ML training)
 - **Docker & Docker Compose**: v2.20+ (for PostgreSQL and the local Besu QBFT cluster)
 
 ### 1. Installation

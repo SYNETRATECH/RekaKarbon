@@ -243,7 +243,7 @@ export class MlRetrainingService {
       const workspaceRoot = findWorkspaceRoot(__dirname);
       const mlDir = path.join(workspaceRoot, 'ml');
 
-      const args: string[] = ['run', 'retrain'];
+      const args: string[] = ['run', '--package', 'rekakarbon-ml', 'retrain'];
       if (options.force) {
         args.push('--force');
       }
@@ -252,12 +252,12 @@ export class MlRetrainingService {
       }
 
       this.logger.log(
-        `Spawning retraining process in '${mlDir}': poetry ${args.join(' ')}`,
+        `Spawning retraining process in '${mlDir}': uv ${args.join(' ')}`,
       );
 
       // 3. Execute child process asynchronously
       const { stdout, stderr, exitCode } = await this.spawnProcess(
-        'poetry',
+        'uv',
         args,
         mlDir,
       );
@@ -334,7 +334,7 @@ export class MlRetrainingService {
       let stdout = '';
       let stderr = '';
 
-      // On Windows, use shell: true to resolve poetry executable properly
+      // On Windows, use shell: true to resolve uv executable properly
       const child = spawn(command, args, {
         cwd,
         shell: process.platform === 'win32',

@@ -88,10 +88,10 @@ pnpm install --frozen-lockfile
 echo "Generating Prisma Client for host architecture..."
 pnpm --filter ./apps/backend prisma:generate
 
-# 9a. Install/update Python ML dependencies on host if poetry is installed
-if command -v poetry >/dev/null 2>&1 && [ -f "$PROJECT_DIR/releases/$RELEASE_ID/ml/pyproject.toml" ]; then
-  echo "Installing Python ML dependencies via Poetry on host..."
-  (cd "$PROJECT_DIR/releases/$RELEASE_ID/ml" && poetry install --no-interaction --only main) || echo "Poetry install skipped or warning"
+# 9a. Install/update Python ML dependencies on host if uv is installed
+if command -v uv >/dev/null 2>&1 && [ -f "$PROJECT_DIR/releases/$RELEASE_ID/pyproject.toml" ]; then
+  echo "Installing Python ML dependencies via uv on host..."
+  (cd "$PROJECT_DIR/releases/$RELEASE_ID" && uv sync --frozen --no-dev --package rekakarbon-ml) || echo "uv sync skipped or warning"
 fi
 
 # 10. Run database migrations inside release dir

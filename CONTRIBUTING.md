@@ -22,7 +22,7 @@ This guide defines the end-to-end development standards, git workflows, architec
   - [Environment Variables & Zero Secrets](#environment-variables--zero-secrets)
   - [Database Management (Prisma ORM)](#database-management-prisma-orm)
   - [Smart Contracts & Blockchain (Hardhat)](#smart-contracts--blockchain-hardhat)
-  - [Machine Learning Runtime (Poetry & ONNX)](#machine-learning-runtime-poetry--onnx)
+  - [Machine Learning Runtime (uv & ONNX)](#machine-learning-runtime-poetry--onnx)
 - [Sub-Project Architecture & Coding Standards](#-sub-project-architecture--coding-standards)
   - [1. Frontend / Client (`apps/frontend/`)](#1-frontend--client-client)
   - [2. Backend / Server (`apps/backend/`)](#2-backend--server-server)
@@ -104,7 +104,7 @@ If you would like to request or build a new feature, use the [Feature Request Fo
 RekaKarbon is an orchestrated polyglot monorepo:
 
 - **TypeScript Workspaces** (`apps/frontend/`, `apps/backend/`, `blockchain/`) managed by **pnpm workspaces**.
-- **Python ML Engine & Notifiers** (`ml/`, `scripts/actions/ci_notifier/`) managed by **Poetry**.
+- **Python ML Engine & Notifiers** (`ml/`, `scripts/actions/ci_notifier/`) managed by **uv**.
 - **Hyperledger Besu QBFT** private blockchain network and local Docker infrastructure.
 
 ### Prerequisites
@@ -114,7 +114,7 @@ RekaKarbon is an orchestrated polyglot monorepo:
 | **Node.js**          | `>= 24.15.0` (see [`.nvmrc`](.nvmrc))          | JavaScript runtime                      |
 | **pnpm**             | `11.22.0` (`packageManager` in `package.json`) | Monorepo package manager                |
 | **Python**           | `>= 3.12`                                      | Machine learning engine & scripts       |
-| **Poetry**           | `>= 1.8.0`                                     | Python dependency & virtualenv manager  |
+| **uv**               | `>= 1.8.0`                                     | Python dependency & virtualenv manager  |
 | **Docker & Compose** | Recent version                                 | Local PostgreSQL, MinIO, and Besu nodes |
 
 ### Dependency Installation
@@ -167,7 +167,7 @@ pnpm blockchain:test       # Run Hardhat smart contract test suite
 pnpm blockchain:typecheck  # Validate TypeChain bindings
 ```
 
-### Machine Learning Runtime (Poetry & ONNX)
+### Machine Learning Runtime (uv & ONNX)
 
 ```bash
 pnpm ml:lint           # Lint Python code with Ruff
@@ -250,15 +250,15 @@ All topic branches must use the following pattern:
 <type>/<scope>/<short-kebab-slug>
 ```
 
-| Type        | Description                                | Example                               |
-| :---------- | :----------------------------------------- | :------------------------------------ |
+| Type        | Description                                | Example                                |
+| :---------- | :----------------------------------------- | :------------------------------------- |
 | `feat/`     | New features or functional additions       | `feat/frontend/carbon-wallet-modal`    |
 | `fix/`      | Bug fixes and defect corrections           | `fix/backend/order-book-deadlock`      |
-| `refactor/` | Code refactoring without behavioral change | `refactor/blockchain/escrow-vault`    |
-| `perf/`     | Performance optimizations                  | `perf/ml/onnx-feature-extractor`      |
-| `docs/`     | Documentation, specs, and agent guides     | `docs/contributing-guidelines-update` |
+| `refactor/` | Code refactoring without behavioral change | `refactor/blockchain/escrow-vault`     |
+| `perf/`     | Performance optimizations                  | `perf/ml/onnx-feature-extractor`       |
+| `docs/`     | Documentation, specs, and agent guides     | `docs/contributing-guidelines-update`  |
 | `test/`     | Adding or fixing test suites               | `test/backend/contract-envelope-specs` |
-| `ci/`       | GitHub Actions and developer tooling       | `ci/pr-check-path-filter-tune`        |
+| `ci/`       | GitHub Actions and developer tooling       | `ci/pr-check-path-filter-tune`         |
 
 **Allowed Scopes**: `client`, `server`, `blockchain`, `ml`, `contracts`, `db`, `infra`, `docs`.
 
@@ -313,23 +313,23 @@ test(blockchain): add reentrancy attack test cases for carbon DEX contract
 
 Every pull request to `main` is validated by automated CI checks ([.github/workflows/pr-check.yml](.github/workflows/pr-check.yml)). Verify the relevant checks locally before submitting:
 
-| Verification Category | Target Subproject         | Local Command                                                           |
-| :-------------------- | :------------------------ | :---------------------------------------------------------------------- |
-| **Code Formatting**   | Monorepo (Prettier)       | `pnpm format:check` (or `pnpm format:write`)                            |
-| **Python Formatting** | ML & Notifier (Ruff)      | `pnpm ml:format:check` / `pnpm notifier:format:check`                   |
-| **Static Typecheck**  | Frontend Client           | `pnpm frontend:typecheck`                                                 |
-|                       | Backend Server            | `pnpm backend:typecheck`                                                 |
-|                       | Smart Contracts           | `pnpm blockchain:typecheck`                                             |
-|                       | Machine Learning          | `pnpm ml:typecheck`                                                     |
-|                       | Entire Monorepo           | `pnpm typecheck`                                                        |
-| **Linter Checks**     | Frontend (Oxlint)         | `pnpm frontend:lint`                                                      |
-|                       | Backend (ESLint)          | `pnpm backend:lint`                                                      |
-|                       | Python (Ruff)             | `pnpm ml:lint` (or `pnpm py:lint`)                                      |
-| **Automated Tests**   | Frontend (Vitest + Arch)  | `pnpm frontend:test`                                                      |
-|                       | Backend (Jest)            | `pnpm backend:test`                                                      |
-|                       | Smart Contracts (Hardhat) | `pnpm blockchain:test`                                                  |
-|                       | Machine Learning (Pytest) | `pnpm ml:test`                                                          |
-| **API Contracts**     | Client & Server Schemas   | `pnpm test:contracts`                                                   |
+| Verification Category | Target Subproject         | Local Command                                                              |
+| :-------------------- | :------------------------ | :------------------------------------------------------------------------- |
+| **Code Formatting**   | Monorepo (Prettier)       | `pnpm format:check` (or `pnpm format:write`)                               |
+| **Python Formatting** | ML & Notifier (Ruff)      | `pnpm ml:format:check` / `pnpm notifier:format:check`                      |
+| **Static Typecheck**  | Frontend Client           | `pnpm frontend:typecheck`                                                  |
+|                       | Backend Server            | `pnpm backend:typecheck`                                                   |
+|                       | Smart Contracts           | `pnpm blockchain:typecheck`                                                |
+|                       | Machine Learning          | `pnpm ml:typecheck`                                                        |
+|                       | Entire Monorepo           | `pnpm typecheck`                                                           |
+| **Linter Checks**     | Frontend (Oxlint)         | `pnpm frontend:lint`                                                       |
+|                       | Backend (ESLint)          | `pnpm backend:lint`                                                        |
+|                       | Python (Ruff)             | `pnpm ml:lint` (or `pnpm py:lint`)                                         |
+| **Automated Tests**   | Frontend (Vitest + Arch)  | `pnpm frontend:test`                                                       |
+|                       | Backend (Jest)            | `pnpm backend:test`                                                        |
+|                       | Smart Contracts (Hardhat) | `pnpm blockchain:test`                                                     |
+|                       | Machine Learning (Pytest) | `pnpm ml:test`                                                             |
+| **API Contracts**     | Client & Server Schemas   | `pnpm test:contracts`                                                      |
 | **Build Compilation** | Production Builds         | `pnpm frontend:build` && `pnpm backend:build` && `pnpm blockchain:compile` |
 
 ---
