@@ -1,0 +1,28 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "../../..",
+  "testEnvironment": "node",
+  "setupFiles": ["<rootDir>/apps/backend/src/test-setup.ts"],
+  "testMatch": ["<rootDir>/apps/backend/test/contracts/**/*.contract.spec.ts"],
+  "modulePathIgnorePatterns": ["<rootDir>/ml/"],
+  "transformIgnorePatterns": ["node_modules[\\\\/](?!.*@faker-js)"],
+  "transform": {
+    "^.+\\.(t|j)s$": [
+      "ts-jest",
+      {
+        "tsconfig": {
+          "isolatedModules": true,
+          "module": "commonjs",
+          "target": "es2022",
+          "resolveJsonModule": true,
+          "esModuleInterop": true,
+          "allowSyntheticDefaultImports": true,
+          "experimentalDecorators": true,
+          "emitDecoratorMetadata": true,
+          "skipLibCheck": true
+        }
+      }
+    ]
+  },
+  "maxWorkers": "50%"
+}

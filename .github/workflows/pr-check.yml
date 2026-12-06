@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       formatting: ${{ steps.changes.outputs.formatting }}
-      client: ${{ steps.changes.outputs.client }}
-      server: ${{ steps.changes.outputs.server }}
+      frontend: ${{ steps.changes.outputs.frontend }}
+      backend: ${{ steps.changes.outputs.backend }}
       contracts: ${{ steps.changes.outputs.contracts }}
       blockchain: ${{ steps.changes.outputs.blockchain }}
       ml: ${{ steps.changes.outputs.ml }}
@@ -37,32 +37,32 @@ jobs:
         with:
           filters: |
             formatting:
-              - 'client/**'
-              - 'server/**'
+              - 'apps/frontend/**'
+              - 'apps/backend/**'
               - 'blockchain/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '.github/workflows/pr-check.yml'
-            client:
-              - 'client/**'
+            frontend:
+              - 'apps/frontend/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '.github/workflows/pr-check.yml'
-            server:
-              - 'server/**'
+            backend:
+              - 'apps/backend/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '.github/workflows/pr-check.yml'
             contracts:
-              - 'client/src/schemas/**'
-              - 'client/src/lib/api.ts'
-              - 'client/src/tests/api-contracts.test.ts'
-              - 'server/src/**'
-              - 'server/test/contracts/**'
-              - 'server/test/jest-contracts.json'
+              - 'apps/frontend/src/schemas/**'
+              - 'apps/frontend/src/lib/api.ts'
+              - 'apps/frontend/src/tests/api-contracts.test.ts'
+              - 'apps/backend/src/**'
+              - 'apps/backend/test/contracts/**'
+              - 'apps/backend/test/jest-contracts.json'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
@@ -88,8 +88,8 @@ jobs:
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
-              - 'client/package.json'
-              - 'server/package.json'
+              - 'apps/frontend/package.json'
+              - 'apps/backend/package.json'
               - 'blockchain/package.json'
               - 'ml/poetry.lock'
               - 'ml/pyproject.toml'
@@ -122,10 +122,10 @@ jobs:
       - name: Check code formatting (Prettier)
         run: pnpm format:check
 
-  verify-client:
-    name: Verify Client (React Router)
+  verify-frontend:
+    name: Verify Frontend (React Router)
     needs: detect-changes
-    if: needs.detect-changes.outputs.client == 'true'
+    if: needs.detect-changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -145,24 +145,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck client
-        run: pnpm client:typecheck
+      - name: Typecheck frontend
+        run: pnpm frontend:typecheck
 
-      - name: Lint client
-        run: pnpm client:lint
+      - name: Lint frontend
+        run: pnpm frontend:lint
 
-      - name: Test client (unit & architecture)
+      - name: Test frontend (unit & architecture)
         run: |
-          pnpm --filter ./client test
-          pnpm --filter ./client test:arch
+          pnpm --filter ./apps/frontend test
+          pnpm --filter ./apps/frontend test:arch
 
-      - name: Build client
-        run: pnpm client:build
+      - name: Build frontend
+        run: pnpm frontend:build
 
-  verify-server:
-    name: Verify Server (NestJS)
+  verify-backend:
+    name: Verify Backend (NestJS)
     needs: detect-changes
-    if: needs.detect-changes.outputs.server == 'true'
+    if: needs.detect-changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     env:
       PRIVATE_KEY: '0xc87509a1c067bbde78beb793e6fa76530b6382a4c0241e5e4a9ec0a0f44dc0d3'
@@ -186,24 +186,24 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: pnpm --filter ./server prisma:generate
+        run: pnpm --filter ./apps/backend prisma:generate
 
-      - name: Typecheck server
-        run: pnpm server:typecheck
+      - name: Typecheck backend
+        run: pnpm backend:typecheck
 
-      - name: Lint server
-        run: pnpm server:lint
+      - name: Lint backend
+        run: pnpm backend:lint
 
-      - name: Test server
-        run: pnpm server:test
+      - name: Test backend
+        run: pnpm backend:test
 
-      - name: Build server
-        run: pnpm server:build
+      - name: Build backend
+        run: pnpm backend:build
 
   verify-contracts:
-    name: Verify API Contracts (Client <-> Server)
+    name: Verify API Contracts (Frontend <-> Backend)
     needs: detect-changes
-    if: needs.detect-changes.outputs.contracts == 'true' || needs.detect-changes.outputs.client == 'true' || needs.detect-changes.outputs.server == 'true'
+    if: needs.detect-changes.outputs.contracts == 'true' || needs.detect-changes.outputs.frontend == 'true' || needs.detect-changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -224,9 +224,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: pnpm --filter ./server prisma:generate
+        run: pnpm --filter ./apps/backend prisma:generate
 
-      - name: Run API Contract Tests (Server & Client)
+      - name: Run API Contract Tests (Backend & Frontend)
         run: pnpm test:contracts
 
   verify-blockchain:
@@ -407,8 +407,8 @@ jobs:
     needs:
       - detect-changes
       - format-check
-      - verify-client
-      - verify-server
+      - verify-frontend
+      - verify-backend
       - verify-contracts
       - verify-blockchain
       - verify-ml
@@ -422,8 +422,8 @@ jobs:
         run: |
           echo "Detect changes result: ${{ needs.detect-changes.result }}"
           echo "Format check result: ${{ needs.format-check.result }}"
-          echo "Client verification result: ${{ needs.verify-client.result }}"
-          echo "Server verification result: ${{ needs.verify-server.result }}"
+          echo "Frontend verification result: ${{ needs.verify-frontend.result }}"
+          echo "Backend verification result: ${{ needs.verify-backend.result }}"
           echo "Contracts verification result: ${{ needs.verify-contracts.result }}"
           echo "Blockchain verification result: ${{ needs.verify-blockchain.result }}"
           echo "ML verification result: ${{ needs.verify-ml.result }}"

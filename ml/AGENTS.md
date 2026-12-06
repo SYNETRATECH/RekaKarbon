@@ -178,7 +178,7 @@ ml/
 
 ### 6. Verificator Decision Support Integration Contracts
 
-- The ML engine acts as an auditor copilot and outputs diagnostic metrics that feed into [`client/src/components/modals/LaporanAuditModal.tsx`](../client/src/components/modals/LaporanAuditModal.tsx) and [`server/src/audit/`](../server/src/audit/):
+- The ML engine acts as an auditor copilot and outputs diagnostic metrics that feed into [`apps/frontend/src/components/modals/LaporanAuditModal.tsx`](../apps/frontend/src/components/modals/LaporanAuditModal.tsx) and [`apps/backend/src/audit/`](../apps/backend/src/audit/):
   - `is_anomaly`: Boolean advisory flag.
   - `verdict`: `"PASS_VERIFIED"` | `"REJECT_ANOMALY"`.
   - `priority`: Urgency tier (`"critical"` | `"high"` | `"medium"` | `"low"`).

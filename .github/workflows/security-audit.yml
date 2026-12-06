@@ -185,7 +185,7 @@ jobs:
 
       - name: Verify Node Types Quality Gates
         if: steps.check_baseline.outputs.has_vulns == 'true' || github.event_name == 'workflow_dispatch'
-        run: pnpm client:typecheck && pnpm server:typecheck || echo "Typecheck completed"
+        run: pnpm frontend:typecheck && pnpm backend:typecheck || echo "Typecheck completed"
 
       - name: Clean Test Runtime Artifacts
         if: steps.check_baseline.outputs.has_vulns == 'true' || github.event_name == 'workflow_dispatch'
@@ -235,12 +235,12 @@ jobs:
         run: |
           python3 scripts/actions/security/check_runtimes.py --output runtime-audit.json
 
-      - name: Scan Server Dockerfile with Trivy
+      - name: Scan Backend Dockerfile with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         continue-on-error: true
         with:
           scan-type: 'config'
-          scan-ref: 'server/Dockerfile'
+          scan-ref: 'apps/backend/Dockerfile'
           format: 'table'
           exit-code: '0'
           severity: 'CRITICAL,HIGH'

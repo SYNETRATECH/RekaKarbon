@@ -1,6 +1,5 @@
 packages:
-  - 'client'
-  - 'server'
+  - 'apps/*'
   - 'blockchain'
 allowBuilds:
   '@prisma/engines': true

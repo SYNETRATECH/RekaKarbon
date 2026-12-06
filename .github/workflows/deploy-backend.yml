@@ -35,14 +35,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint server
-        run: pnpm server:lint
+      - name: Lint backend
+        run: pnpm backend:lint
 
-      - name: Typecheck server
-        run: pnpm server:typecheck
+      - name: Typecheck backend
+        run: pnpm backend:typecheck
 
-      - name: Test server
-        run: pnpm server:test
+      - name: Test backend
+        run: pnpm backend:test
 
       - name: Audit production dependencies (high)
         run: pnpm audit --prod --audit-level high
@@ -73,8 +73,8 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm db:generate
 
-      - name: Build server code
-        run: pnpm server:build
+      - name: Build backend code
+        run: pnpm backend:build
 
       - name: Create release bundle directory
         id: create_bundle
@@ -83,20 +83,20 @@ jobs:
           echo "RELEASE_ID=${RELEASE_ID}" >> "$GITHUB_ENV"
           echo "release_id=${RELEASE_ID}" >> "$GITHUB_OUTPUT"
 
-          mkdir -p bundle/server
+          mkdir -p bundle/apps/backend
 
           cp .nvmrc bundle/
           cp package.json bundle/
           cp pnpm-lock.yaml bundle/
           cp pnpm-workspace.yaml bundle/ 2>/dev/null || true
 
-          cp server/package.json bundle/server/
-          cp server/prisma.config.ts bundle/server/
-          cp server/nginx.conf bundle/server/ 2>/dev/null || true
-          cp -r server/dist bundle/server/dist
-          cp -r server/prisma bundle/server/prisma
-          mkdir -p bundle/server/src
-          cp -r server/src/storage bundle/server/src/storage 2>/dev/null || true
+          cp apps/backend/package.json bundle/apps/backend/
+          cp apps/backend/prisma.config.ts bundle/apps/backend/
+          cp apps/backend/nginx.conf bundle/apps/backend/ 2>/dev/null || true
+          cp -r apps/backend/dist bundle/apps/backend/dist
+          cp -r apps/backend/prisma bundle/apps/backend/prisma
+          mkdir -p bundle/apps/backend/src
+          cp -r apps/backend/src/storage bundle/apps/backend/src/storage 2>/dev/null || true
 
           mkdir -p bundle/ml/models bundle/ml/src bundle/ml/data
           cp -r ml/models/* bundle/ml/models/ 2>/dev/null || true

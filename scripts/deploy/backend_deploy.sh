@@ -25,9 +25,9 @@ fi
 tar -xzf "/tmp/rekakarbon-backend-${RELEASE_ID}.tar.gz" -C "$PROJECT_DIR/releases/$RELEASE_ID"
 rm -f "/tmp/rekakarbon-backend-${RELEASE_ID}.tar.gz"
 
-# 5. Link shared .env to server release folder
+# 5. Link shared .env to backend release folder
 if [ -f "$PROJECT_DIR/shared/.env" ]; then
-  ln -sfn "$PROJECT_DIR/shared/.env" "$PROJECT_DIR/releases/$RELEASE_ID/server/.env"
+  ln -sfn "$PROJECT_DIR/shared/.env" "$PROJECT_DIR/releases/$RELEASE_ID/apps/backend/.env"
 fi
 
 # 5a. Ensure shared directory for persistent ML models and production feedback data
@@ -45,9 +45,9 @@ mkdir -p "$PROJECT_DIR/releases/$RELEASE_ID/ml/data"
 ln -sfn "$PROJECT_DIR/shared/ml_data" "$PROJECT_DIR/releases/$RELEASE_ID/ml/data/production"
 
 # 6. Sync Nginx configuration if provided
-if [ -f "$PROJECT_DIR/releases/$RELEASE_ID/server/nginx.conf" ]; then
+if [ -f "$PROJECT_DIR/releases/$RELEASE_ID/apps/backend/nginx.conf" ]; then
   echo "Updating Nginx configuration..."
-  sudo cp "$PROJECT_DIR/releases/$RELEASE_ID/server/nginx.conf" /etc/nginx/sites-available/api.rekakarbon.farrelad.com
+  sudo cp "$PROJECT_DIR/releases/$RELEASE_ID/apps/backend/nginx.conf" /etc/nginx/sites-available/api.rekakarbon.farrelad.com
   sudo ln -sf /etc/nginx/sites-available/api.rekakarbon.farrelad.com /etc/nginx/sites-enabled/
   if sudo nginx -t; then
     sudo systemctl reload nginx || echo "Nginx reload skipped or failed"
@@ -86,7 +86,7 @@ echo "Installing dependencies on target host..."
 pnpm install --frozen-lockfile
 
 echo "Generating Prisma Client for host architecture..."
-pnpm --filter ./server prisma:generate
+pnpm --filter ./apps/backend prisma:generate
 
 # 9a. Install/update Python ML dependencies on host if poetry is installed
 if command -v poetry >/dev/null 2>&1 && [ -f "$PROJECT_DIR/releases/$RELEASE_ID/ml/pyproject.toml" ]; then
@@ -95,7 +95,7 @@ if command -v poetry >/dev/null 2>&1 && [ -f "$PROJECT_DIR/releases/$RELEASE_ID/
 fi
 
 # 10. Run database migrations inside release dir
-pnpm --filter ./server prisma:migrate:deploy
+pnpm --filter ./apps/backend prisma:migrate:deploy
 
 # 11. Update current symlink atomically
 ln -sfn "$PROJECT_DIR/releases/$RELEASE_ID" "$PROJECT_DIR/current"

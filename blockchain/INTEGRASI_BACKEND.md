@@ -13,14 +13,14 @@ The backend system operates as an authorized **Oracle** (permitted to mint and n
 Install Ethers.js in the backend package:
 
 ```bash
-pnpm --filter @rekakarbon/server add ethers
+pnpm --filter @rekakarbon/backend add ethers
 ```
 
 ---
 
 ## 2. Artifact Handover & Setup
 
-Obtain or copy the following files from the Blockchain module into the NestJS project (e.g., `server/src/blockchain/`):
+Obtain or copy the following files from the Blockchain module into the NestJS project (e.g., `apps/backend/src/blockchain/`):
 
 1. **Contract Address**: Deployed contract address on the target QBFT network.
 2. **ABI Artifact**: Exported ABI file from `blockchain/artifacts/contracts/RekaKarbon.sol/RekaKarbon.json`.
@@ -29,7 +29,7 @@ Obtain or copy the following files from the Blockchain module into the NestJS pr
 
 ## 3. Environment Variables Configuration
 
-Add the following variables to `server/.env`:
+Add the following variables to `apps/backend/.env`:
 
 ```env
 # RPC endpoint for the non-validator Besu node

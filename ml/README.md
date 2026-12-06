@@ -39,7 +39,7 @@ flowchart TD
         Modal["Audit Modal (LaporanAuditModal.tsx)"]
     end
 
-    subgraph Server ["Server (NestJS Backend - server/)"]
+    subgraph Server ["Server (NestJS Backend - apps/backend/)"]
         AuditCtrl["AuditController: POST /audit/evaluate-emission"]
         TSFeature["EmissionFeatureEngineer (20-Dim Feature Extractor)"]
         NodeOnnx["onnxruntime-node Engine (In-Process Execution)"]
@@ -514,7 +514,7 @@ flowchart LR
     end
 
     subgraph Stage3 ["Stage 3: Production Serving"]
-        ScenarioCLI --> NestServer["server/ (NestJS Backend)"]
+        ScenarioCLI --> NestServer["apps/backend/ (NestJS Backend)"]
         NestServer --> InProcess["onnxruntime-node (In-Process C++ Engine)"]
         InProcess --> Sub2ms["Zero Network Hops (< 2 ms Latency)"]
     end
@@ -596,10 +596,10 @@ poetry run studio
 
 #### Stage 3: Production In-Process Serving (Node.js / NestJS Backend)
 
-Rather than running an external Python Flask/FastAPI microservice—which introduces serialization overhead, network latency (30–50 ms), and inter-service failure points—the production NestJS backend ([`server/src/audit/`](../server/src/audit/)) executes the model **directly in-process** using `onnxruntime-node`:
+Rather than running an external Python Flask/FastAPI microservice—which introduces serialization overhead, network latency (30–50 ms), and inter-service failure points—the production NestJS backend ([`apps/backend/src/audit/`](../apps/backend/src/audit/)) executes the model **directly in-process** using `onnxruntime-node`:
 
 - **Zero Network Latency**: C++ ONNX engine bindings run inside the Node.js event loop, completing end-to-end multi-scope anomaly audits in **$< 2\text{ ms}$**.
-- **Synchronized Feature Engineering**: The backend [`EmissionFeatureEngineer`](../server/src/audit/ml-feature-engineer.ts) derives the exact same 20-dimensional physics tensor ($[1, 20]$ float32), ensuring zero train/serving skew.
+- **Synchronized Feature Engineering**: The backend [`EmissionFeatureEngineer`](../apps/backend/src/audit/ml-feature-engineer.ts) derives the exact same 20-dimensional physics tensor ($[1, 20]$ float32), ensuring zero train/serving skew.
 
 ```typescript
 import { Injectable, OnModuleInit } from '@nestjs/common';

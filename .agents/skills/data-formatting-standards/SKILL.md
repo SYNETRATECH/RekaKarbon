@@ -114,5 +114,5 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
 Any code changes involving numeric data or dates must satisfy:
 
-1. `pnpm client:typecheck` passes without type errors.
-2. `pnpm client:test` (unit + `test:arch`) passes.
+1. `pnpm frontend:typecheck` passes without type errors.
+2. `pnpm frontend:test` (unit + `test:arch`) passes.

@@ -229,8 +229,8 @@ def sync_node_version(new_version: str, root_dir: Path = ROOT_DIR) -> list[str]:
             pkg_json.write_text(updated, encoding="utf-8")
             modified_files.append("package.json")
 
-    # 3. server/Dockerfile
-    dockerfile = root_dir / "server" / "Dockerfile"
+    # 3. apps/backend/Dockerfile
+    dockerfile = root_dir / "apps" / "backend" / "Dockerfile"
     if dockerfile.exists():
         content = dockerfile.read_text(encoding="utf-8")
         updated = re.sub(
@@ -240,7 +240,7 @@ def sync_node_version(new_version: str, root_dir: Path = ROOT_DIR) -> list[str]:
         )
         if updated != content:
             dockerfile.write_text(updated, encoding="utf-8")
-            modified_files.append("server/Dockerfile")
+            modified_files.append("apps/backend/Dockerfile")
 
     # 4. Workflows (.github/workflows/*.yml)
     workflows_dir = root_dir / ".github" / "workflows"

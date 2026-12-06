@@ -94,9 +94,9 @@ class TestCheckRuntimes(unittest.TestCase):
                 '{\n  "engines": {\n    "node": "24.15.0"\n  }\n}\n', encoding="utf-8"
             )
 
-            server_dir = tmp_path / "server"
-            server_dir.mkdir(parents=True)
-            (server_dir / "Dockerfile").write_text(
+            backend_dir = tmp_path / "apps" / "backend"
+            backend_dir.mkdir(parents=True)
+            (backend_dir / "Dockerfile").write_text(
                 "FROM node:24.15.0-alpine AS base\nWORKDIR /app\n", encoding="utf-8"
             )
 
@@ -116,7 +116,7 @@ class TestCheckRuntimes(unittest.TestCase):
             )
             self.assertIn(
                 "FROM node:24.22.1-alpine AS base",
-                (server_dir / "Dockerfile").read_text(encoding="utf-8"),
+                (backend_dir / "Dockerfile").read_text(encoding="utf-8"),
             )
             self.assertIn(
                 "node-version: 24.22.1", (wf_dir / "test.yml").read_text(encoding="utf-8")

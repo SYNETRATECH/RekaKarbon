@@ -14,7 +14,7 @@ Use this skill when optimizing existing UI components, rendering map overlays, p
 
 ## 1 — Spatial & Geodetic Calculation Performance
 
-- **Pre-calculate & Memoize Geodetics**: Heavy spatial boundary calculations from [`geodetics.js`](../../../client/src/utils/geodetics.js) (area, perimeter, carbon density) MUST be wrapped with `useMemo`.
+- **Pre-calculate & Memoize Geodetics**: Heavy spatial boundary calculations from [`geodetics.js`](../../../apps/frontend/src/utils/geodetics.js) (area, perimeter, carbon density) MUST be wrapped with `useMemo`.
 
 ```tsx
 // GOOD: Memoized geodetic spatial computation
@@ -95,6 +95,6 @@ const handleTabChange = (nextTab) => {
 
 ## 4 — Verification & Profiling Workflow
 
-1. Run `pnpm client:build` to analyze static bundle output.
+1. Run `pnpm frontend:build` to analyze static bundle output.
 2. Use React DevTools Profiler to inspect re-render flamegraphs on key pages (Dashboard, Map Explorer, Audit Log).
-3. Verify that `pnpm client:test` passes without performance regression.
+3. Verify that `pnpm frontend:test` passes without performance regression.

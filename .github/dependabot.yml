@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: 'docker'
-    directory: '/server'
+    directory: '/apps/backend'
     schedule:
       interval: 'weekly'
     commit-message:

@@ -14,7 +14,7 @@ services:
     image: ${BACKEND_IMAGE:-rekakarbon-backend:latest}
     build:
       context: .
-      dockerfile: server/Dockerfile
+      dockerfile: apps/backend/Dockerfile
     ports:
       - '8080:8080'
     environment:

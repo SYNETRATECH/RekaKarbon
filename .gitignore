@@ -21,8 +21,8 @@ out/
 # production
 build/
 dist/
-client/dist/
-server/dist/
+apps/frontend/dist/
+apps/backend/dist/
 .react-router/
 
 # misc

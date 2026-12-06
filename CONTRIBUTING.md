@@ -24,8 +24,8 @@ This guide defines the end-to-end development standards, git workflows, architec
   - [Smart Contracts & Blockchain (Hardhat)](#smart-contracts--blockchain-hardhat)
   - [Machine Learning Runtime (Poetry & ONNX)](#machine-learning-runtime-poetry--onnx)
 - [Sub-Project Architecture & Coding Standards](#-sub-project-architecture--coding-standards)
-  - [1. Frontend / Client (`client/`)](#1-frontend--client-client)
-  - [2. Backend / Server (`server/`)](#2-backend--server-server)
+  - [1. Frontend / Client (`apps/frontend/`)](#1-frontend--client-client)
+  - [2. Backend / Server (`apps/backend/`)](#2-backend--server-server)
   - [3. Blockchain / Smart Contracts (`blockchain/`)](#3-blockchain--smart-contracts-blockchain)
   - [4. Machine Learning & AI (`ml/`)](#4-machine-learning--ai-ml)
 - [🤖 AI Agent Contribution Protocol](#-ai-agent-contribution-protocol)
@@ -47,7 +47,7 @@ Help us foster a respectful, inclusive, and professional environment. All partic
 Please **do not open GitHub issues for general support or architectural questions**.
 
 - First consult the documentation: [AGENTS.md](./AGENTS.md), [README.md](./README.md), and [docs/](./docs/).
-- For design system and token questions, see [client/DESIGN.md](client/DESIGN.md).
+- For design system and token questions, see [apps/frontend/DESIGN.md](apps/frontend/DESIGN.md).
 - For community support and discussion, use [GitHub Discussions](https://github.com/SYNETRATECH/RekaKarbon/discussions).
 
 ---
@@ -60,7 +60,7 @@ Before opening an issue, check the [issue tracker](https://github.com/SYNETRATEC
 
 When filing a bug, use the [Bug Report Form](.github/ISSUE_TEMPLATE/bug_report.yml) and specify:
 
-1. **Affected Subproject**: `client`, `server`, `server/prisma`, `blockchain`, `ml`, `gis`, or `ci-cd`.
+1. **Affected Subproject**: `client`, `server`, `apps/backend/prisma`, `blockchain`, `ml`, `gis`, or `ci-cd`.
 2. **Clear Description**: Summary of the defect and context.
 3. **Step-by-step Reproduction**: Minimal steps to trigger the bug.
 4. **Expected vs Actual Behavior**.
@@ -85,7 +85,7 @@ If you would like to request or build a new feature, use the [Feature Request Fo
 1. **Fork & Branch**: Fork the repository (or create a branch on origin if you are a team member).
 2. **Create a Topic Branch**: Use our standard [Branch Naming](#-branch-naming-conventions):
    ```bash
-   git checkout -b feat/client/carbon-wallet-redesign main
+   git checkout -b feat/frontend/carbon-wallet-redesign main
    ```
 3. **Develop & Verify**: Implement your changes and write automated tests. Run local verification for modified subprojects (see [Quality Gates](#-quality-gates--pr-verification-matrix)).
 4. **Git Hygiene**: Keep commits atomic and informative. Follow [Commit Message Guidelines](#-commit-message-guidelines).
@@ -103,7 +103,7 @@ If you would like to request or build a new feature, use the [Feature Request Fo
 
 RekaKarbon is an orchestrated polyglot monorepo:
 
-- **TypeScript Workspaces** (`client/`, `server/`, `blockchain/`) managed by **pnpm workspaces**.
+- **TypeScript Workspaces** (`apps/frontend/`, `apps/backend/`, `blockchain/`) managed by **pnpm workspaces**.
 - **Python ML Engine & Notifiers** (`ml/`, `scripts/actions/ci_notifier/`) managed by **Poetry**.
 - **Hyperledger Besu QBFT** private blockchain network and local Docker infrastructure.
 
@@ -134,15 +134,15 @@ poetry --directory ./ml install
 pnpm dev
 
 # Or run individual subprojects:
-pnpm server:dev      # NestJS backend on http://localhost:3000
-pnpm client:dev      # React Router frontend on http://localhost:5173
+pnpm backend:dev      # NestJS backend on http://localhost:3000
+pnpm frontend:dev      # React Router frontend on http://localhost:5173
 ```
 
 ### Environment Variables & Zero Secrets
 
 - Every subproject provides a `.env.example` template:
-  - `client/.env.example` (`VITE_USE_MOCK_DATA=true`)
-  - `server/.env.example` (`DATABASE_URL`, `JWT_SECRET`, `RPC_URL`, `MINIO_*`)
+  - `apps/frontend/.env.example` (`VITE_USE_MOCK_DATA=true`)
+  - `apps/backend/.env.example` (`DATABASE_URL`, `JWT_SECRET`, `RPC_URL`, `MINIO_*`)
   - `blockchain/.env.example` (`BESU_RPC_URL`, `PRIVATE_KEY`)
   - `ml/.env.example`
 - Copy `.env.example` to `.env` in the target directory and populate local values.
@@ -179,20 +179,20 @@ pnpm ml:test           # Run Pytest suite & ONNX mathematical parity checks
 
 ## 🏛️ Sub-Project Architecture & Coding Standards
 
-### 1. Frontend / Client (`client/`)
+### 1. Frontend / Client (`apps/frontend/`)
 
 - **Stack**: React 19, React Router v7 (SSR), Zustand, Tailwind CSS v4.
-- **Governance**: Follow [client/AGENTS.md](client/AGENTS.md) and [client/DESIGN.md](client/DESIGN.md).
+- **Governance**: Follow [apps/frontend/AGENTS.md](apps/frontend/AGENTS.md) and [apps/frontend/DESIGN.md](apps/frontend/DESIGN.md).
 - **Design Tokens**: Adhere to the **Ecological Precision** design system (12-step gradient `.bg-primary-gradient`, solid primary `#033C2E`, Tech Mint `#00C48C`). Do NOT use deprecated hardcoded `#003E29`.
 - **UI First (`shadcn/ui`)**: Prioritize `@/components/ui/` primitives and `@/components/layout/` containers. When adding components, use `pnpm dlx shadcn@latest add <component>`.
-- **Repository Pattern**: View components (`routes/`, `components/`) must NEVER import `lib/mock` directly. Data must flow: `View` → `Zustand Store` → `Repository` → `Mock / API Client`. Enforced by `pnpm client:test` architecture tests.
+- **Repository Pattern**: View components (`routes/`, `components/`) must NEVER import `lib/mock` directly. Data must flow: `View` → `Zustand Store` → `Repository` → `Mock / API Client`. Enforced by `pnpm frontend:test` architecture tests.
 - **Data Formatting**: Domain interfaces and mocks store raw numeric values and ISO dates. Formatting (`formatCurrency`, `formatCarbon`, `formatDate`) occurs dynamically at render time.
 - **Geodetic Math**: Spatial area calculations must use `src/utils/geodetics.ts`.
 
-### 2. Backend / Server (`server/`)
+### 2. Backend / Server (`apps/backend/`)
 
 - **Stack**: NestJS 11+, TypeScript, Prisma ORM 7, PostgreSQL, MinIO S3 SDK.
-- **Governance**: Follow [server/AGENTS.md](server/AGENTS.md).
+- **Governance**: Follow [apps/backend/AGENTS.md](apps/backend/AGENTS.md).
 - **API Envelope**: All REST endpoints must return standardized JSON envelopes:
   ```json
   {
@@ -227,7 +227,7 @@ pnpm ml:test           # Run Pytest suite & ONNX mathematical parity checks
 
 Autonomous AI coding agents (Antigravity, Claude, Copilot, Cursor) collaborating on this codebase MUST follow these governance principles:
 
-1. **Read Governance First**: Before proposing or modifying code, agents MUST read root [AGENTS.md](./AGENTS.md) and the affected subproject's agent guide (`client/AGENTS.md`, `server/AGENTS.md`, `blockchain/AGENTS.md`, `ml/AGENTS.md`).
+1. **Read Governance First**: Before proposing or modifying code, agents MUST read root [AGENTS.md](./AGENTS.md) and the affected subproject's agent guide (`apps/frontend/AGENTS.md`, `apps/backend/AGENTS.md`, `blockchain/AGENTS.md`, `ml/AGENTS.md`).
 2. **Consult Monorepo Skills**: Agents must leverage the specialized skills located in `.agents/skills/`:
    - [mock-repository-pattern](.agents/skills/mock-repository-pattern/SKILL.md)
    - [data-formatting-standards](.agents/skills/data-formatting-standards/SKILL.md)
@@ -252,12 +252,12 @@ All topic branches must use the following pattern:
 
 | Type        | Description                                | Example                               |
 | :---------- | :----------------------------------------- | :------------------------------------ |
-| `feat/`     | New features or functional additions       | `feat/client/carbon-wallet-modal`     |
-| `fix/`      | Bug fixes and defect corrections           | `fix/server/order-book-deadlock`      |
+| `feat/`     | New features or functional additions       | `feat/frontend/carbon-wallet-modal`    |
+| `fix/`      | Bug fixes and defect corrections           | `fix/backend/order-book-deadlock`      |
 | `refactor/` | Code refactoring without behavioral change | `refactor/blockchain/escrow-vault`    |
 | `perf/`     | Performance optimizations                  | `perf/ml/onnx-feature-extractor`      |
 | `docs/`     | Documentation, specs, and agent guides     | `docs/contributing-guidelines-update` |
-| `test/`     | Adding or fixing test suites               | `test/server/contract-envelope-specs` |
+| `test/`     | Adding or fixing test suites               | `test/backend/contract-envelope-specs` |
 | `ci/`       | GitHub Actions and developer tooling       | `ci/pr-check-path-filter-tune`        |
 
 **Allowed Scopes**: `client`, `server`, `blockchain`, `ml`, `contracts`, `db`, `infra`, `docs`.
@@ -317,28 +317,28 @@ Every pull request to `main` is validated by automated CI checks ([.github/workf
 | :-------------------- | :------------------------ | :---------------------------------------------------------------------- |
 | **Code Formatting**   | Monorepo (Prettier)       | `pnpm format:check` (or `pnpm format:write`)                            |
 | **Python Formatting** | ML & Notifier (Ruff)      | `pnpm ml:format:check` / `pnpm notifier:format:check`                   |
-| **Static Typecheck**  | Frontend Client           | `pnpm client:typecheck`                                                 |
-|                       | Backend Server            | `pnpm server:typecheck`                                                 |
+| **Static Typecheck**  | Frontend Client           | `pnpm frontend:typecheck`                                                 |
+|                       | Backend Server            | `pnpm backend:typecheck`                                                 |
 |                       | Smart Contracts           | `pnpm blockchain:typecheck`                                             |
 |                       | Machine Learning          | `pnpm ml:typecheck`                                                     |
 |                       | Entire Monorepo           | `pnpm typecheck`                                                        |
-| **Linter Checks**     | Frontend (Oxlint)         | `pnpm client:lint`                                                      |
-|                       | Backend (ESLint)          | `pnpm server:lint`                                                      |
+| **Linter Checks**     | Frontend (Oxlint)         | `pnpm frontend:lint`                                                      |
+|                       | Backend (ESLint)          | `pnpm backend:lint`                                                      |
 |                       | Python (Ruff)             | `pnpm ml:lint` (or `pnpm py:lint`)                                      |
-| **Automated Tests**   | Frontend (Vitest + Arch)  | `pnpm client:test`                                                      |
-|                       | Backend (Jest)            | `pnpm server:test`                                                      |
+| **Automated Tests**   | Frontend (Vitest + Arch)  | `pnpm frontend:test`                                                      |
+|                       | Backend (Jest)            | `pnpm backend:test`                                                      |
 |                       | Smart Contracts (Hardhat) | `pnpm blockchain:test`                                                  |
 |                       | Machine Learning (Pytest) | `pnpm ml:test`                                                          |
 | **API Contracts**     | Client & Server Schemas   | `pnpm test:contracts`                                                   |
-| **Build Compilation** | Production Builds         | `pnpm client:build` && `pnpm server:build` && `pnpm blockchain:compile` |
+| **Build Compilation** | Production Builds         | `pnpm frontend:build` && `pnpm backend:build` && `pnpm blockchain:compile` |
 
 ---
 
 ## 🔗 Additional Resources
 
 - **Root Agent Governance**: [AGENTS.md](./AGENTS.md)
-- **Frontend Agent Guide**: [client/AGENTS.md](client/AGENTS.md) & [client/DESIGN.md](client/DESIGN.md)
-- **Backend Agent Guide**: [server/AGENTS.md](server/AGENTS.md)
+- **Frontend Agent Guide**: [apps/frontend/AGENTS.md](apps/frontend/AGENTS.md) & [apps/frontend/DESIGN.md](apps/frontend/DESIGN.md)
+- **Backend Agent Guide**: [apps/backend/AGENTS.md](apps/backend/AGENTS.md)
 - **Blockchain Agent Guide**: [blockchain/AGENTS.md](blockchain/AGENTS.md)
 - **Machine Learning Agent Guide**: [ml/AGENTS.md](ml/AGENTS.md)
 - **Security Policy**: [SECURITY.md](./SECURITY.md)

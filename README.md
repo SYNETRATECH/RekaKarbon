@@ -139,8 +139,8 @@ To bring an ecosystem combining climate science, artificial intelligence, and bl
 
 - 🌿 **The Brain (`ml/`)**: Where our AI research and climate science happen. This workspace houses the stoichiometric formulas, thermodynamics calculations, and the machine learning model (_Isolation Forest_) that detects fraudulent or anomalous emission filings.
 - ⛓️ **The Trust Engine (`blockchain/`)**: Where our immutable rules live. This workspace contains the Solidity smart contracts and our private Hyperledger Besu consortium network that tokenizes carbon credits (`PTBAE-PU` and `SPE-GRK`) and permanently prevents double counting.
-- ⚙️ **The Central Core (`server/`)**: The enterprise backend engine (built with NestJS). It connects to PostgreSQL, loads our trained AI model directly into memory for instant real-time verification, and handles transactions with the blockchain.
-- 🎨 **The Experience (`client/`)**: The interactive web application (built with React 19 and Tailwind CSS v4). It delivers the tailored screens and workflows for our four key stakeholders: forest farmers, factory managers, independent auditors, and ministry regulators.
+- ⚙️ **The Central Core (`apps/backend/`)**: The enterprise backend engine (built with NestJS). It connects to PostgreSQL, loads our trained AI model directly into memory for instant real-time verification, and handles transactions with the blockchain.
+- 🎨 **The Experience (`apps/frontend/`)**: The interactive web application (built with React 19 and Tailwind CSS v4). It delivers the tailored screens and workflows for our four key stakeholders: forest farmers, factory managers, independent auditors, and ministry regulators.
 
 By keeping these specialized modules in one collaborative workspace, our team ensures that every change—whether updating a smart contract, calibrating an emission feature, or designing a new dashboard screen—remains completely synchronized and verified through automated checks.
 
@@ -150,8 +150,8 @@ Here is how the project folders are arranged and how information flows between t
 
 ```
 RekaKarbon/
-├── client/          # 🎨 Frontend Web App: User interfaces for farmers, industry, auditors & regulators
-├── server/          # ⚙️ Backend API: Coordinates business logic, database, AI inference & blockchain
+├── apps/frontend/          # 🎨 Frontend Web App: User interfaces for farmers, industry, auditors & regulators
+├── apps/backend/          # ⚙️ Backend API: Coordinates business logic, database, AI inference & blockchain
 ├── blockchain/      # ⛓️ Smart Contracts & Network: Consortium ledger for tamper-proof carbon tokenization
 ├── ml/              # 🌿 AI/ML Engine: Scientific GHG Protocol validation & anomaly detection pipelines
 ├── assets/data/     # 📊 Official Benchmark Data: BPS, KLHK, ESDM reference statistics & sector priors
@@ -160,11 +160,11 @@ RekaKarbon/
 
 ```mermaid
 graph TD
-    subgraph FrontendApp ["The User Interface (client/)"]
+    subgraph FrontendApp ["The User Interface (apps/frontend/)"]
         FE["React 19 + Tailwind v4 Web App\n(Portals for KTH, Emitter, Auditor, Regulator)"]
     end
 
-    subgraph BackendApp ["The Central Backend (server/)"]
+    subgraph BackendApp ["The Central Backend (apps/backend/)"]
         API["NestJS REST API Gateway"]
         ONNX["In-Process AI Inference Engine\n(Zero-Python in Production)"]
         DB[("PostgreSQL Database (Prisma ORM)")]
@@ -197,8 +197,8 @@ Every sub-project maintains dedicated documentation: a **`README.md`** tailored 
 
 | Sub-Project             | Human Overview & Guide                       | AI Agent Rules & Architecture                | Technology Stack                                                      |
 | :---------------------- | :------------------------------------------- | :------------------------------------------- | :-------------------------------------------------------------------- |
-| **🎨 Client**           | [client/README.md](client/README.md)         | [client/AGENTS.md](client/AGENTS.md)         | React 19, React Router v7, Tailwind CSS v4, Zustand, Lucide, Recharts |
-| **⚙️ Server**           | [server/README.md](server/README.md)         | [server/AGENTS.md](server/AGENTS.md)         | NestJS 11, Prisma 7, PostgreSQL, `onnxruntime-node`, Ethers.js v6     |
+| **🎨 Client**           | [apps/frontend/README.md](apps/frontend/README.md)         | [apps/frontend/AGENTS.md](apps/frontend/AGENTS.md)         | React 19, React Router v7, Tailwind CSS v4, Zustand, Lucide, Recharts |
+| **⚙️ Server**           | [apps/backend/README.md](apps/backend/README.md)         | [apps/backend/AGENTS.md](apps/backend/AGENTS.md)         | NestJS 11, Prisma 7, PostgreSQL, `onnxruntime-node`, Ethers.js v6     |
 | **⛓️ Blockchain**       | [blockchain/README.md](blockchain/README.md) | [blockchain/AGENTS.md](blockchain/AGENTS.md) | Solidity 0.8.24, OpenZeppelin v5.0.0, Hardhat, Hyperledger Besu QBFT  |
 | **🌿 Machine Learning** | [ml/README.md](ml/README.md)                 | [ml/AGENTS.md](ml/AGENTS.md)                 | Python 3.13, Scikit-Learn, ONNX Runtime, Pydantic, Streamlit          |
 
@@ -234,10 +234,10 @@ Or run individual subprojects independently:
 
 ```bash
 # Run Frontend Client only
-pnpm client:dev
+pnpm frontend:dev
 
 # Run Backend Server only
-pnpm server:dev
+pnpm backend:dev
 
 # Run ML Interactive Studio (http://localhost:8501)
 pnpm ml:studio
@@ -258,8 +258,8 @@ pnpm typecheck
 pnpm test:contracts
 
 # 4. Subproject Unit Tests
-pnpm client:test       # React unit & architecture tests
-pnpm server:test       # NestJS controller & service tests
+pnpm frontend:test       # React unit & architecture tests
+pnpm backend:test       # NestJS controller & service tests
 pnpm blockchain:test   # Hardhat smart contract tests
 pnpm ml:test           # Pytest suite & ONNX mathematical parity checks
 ```

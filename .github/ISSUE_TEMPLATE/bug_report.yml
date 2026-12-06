@@ -13,9 +13,9 @@ body:
       label: Affected Subproject / Component
       description: Select the primary module or package where the bug occurs.
       options:
-        - 'client (Frontend / React Router / UI)'
-        - 'server (Backend / NestJS / API)'
-        - 'server/prisma (Database & Migrations)'
+        - 'apps/frontend (Frontend / React Router / UI)'
+        - 'apps/backend (Backend / NestJS / API)'
+        - 'apps/backend/prisma (Database & Migrations)'
         - 'blockchain (Smart Contracts / Besu / Hardhat)'
         - 'ml (AI Engine / Feature Extractor / ONNX)'
         - 'gis (Spatial Data / GeoTIFF / Vector Tiles)'

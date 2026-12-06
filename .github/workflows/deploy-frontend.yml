@@ -43,17 +43,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint client
-        run: pnpm client:lint
+      - name: Lint frontend
+        run: pnpm frontend:lint
 
-      - name: Typecheck client
-        run: pnpm client:typecheck
+      - name: Typecheck frontend
+        run: pnpm frontend:typecheck
 
-      - name: Test client (unit & architecture & contracts)
+      - name: Test frontend (unit & architecture & contracts)
         run: |
-          pnpm --filter ./client test
-          pnpm --filter ./client test:arch
-          pnpm --filter ./client test:contracts
+          pnpm --filter ./apps/frontend test
+          pnpm --filter ./apps/frontend test:arch
+          pnpm --filter ./apps/frontend test:contracts
 
       - name: Audit production dependencies (high)
         run: pnpm audit --prod --audit-level high --ignore-registry-errors
@@ -85,12 +85,12 @@ jobs:
         id: setup_pages
         uses: actions/configure-pages@v6
 
-      - name: Create client .env file
+      - name: Create frontend .env file
         if: env.FRONTEND_ENV != ''
         env:
           FRONTEND_ENV: ${{ secrets.FRONTEND_ENV }}
         run: |
-          cat > ./client/.env << 'ENVEOF'
+          cat > ./apps/frontend/.env << 'ENVEOF'
           ${{ secrets.FRONTEND_ENV }}
           ENVEOF
 
@@ -99,17 +99,17 @@ jobs:
           BASE_URL: ${{ steps.setup_pages.outputs.base_path }}
         run: |
           echo "Building with BASE_URL=$BASE_URL"
-          pnpm run client:build
-          if [ -f ./client/build/client/__spa-fallback.html ]; then
-            cp ./client/build/client/__spa-fallback.html ./client/build/client/404.html
+          pnpm run frontend:build
+          if [ -f ./apps/frontend/build/client/__spa-fallback.html ]; then
+            cp ./apps/frontend/build/client/__spa-fallback.html ./apps/frontend/build/client/404.html
           else
-            cp ./client/build/client/index.html ./client/build/client/404.html
+            cp ./apps/frontend/build/client/index.html ./apps/frontend/build/client/404.html
           fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: './client/build/client'
+          path: './apps/frontend/build/client'
 
   deploy:
     name: Deploy to GitHub Pages

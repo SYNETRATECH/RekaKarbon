@@ -151,13 +151,13 @@ Untuk memvalidasi skenario-skenario di atas secara otomatis dari terminal PowerS
 
 ```powershell
 # 1. Menjalankan pengujian backend laporan & audit ML
-pnpm --filter ./server test -- src/reports/reports.service.spec.ts
+pnpm --filter ./apps/backend test -- src/reports/reports.service.spec.ts
 
 # 2. Menjalankan pengujian unit XAI AuditResultCard & Repository di frontend
-pnpm --filter ./client test -- src/tests/audit-result.test.tsx
+pnpm --filter ./apps/frontend test -- src/tests/audit-result.test.tsx
 
 # 3. Menjalankan seluruh test suite monorepo
 pnpm test:contracts
-pnpm server:test
-pnpm client:test
+pnpm backend:test
+pnpm frontend:test
 ```
