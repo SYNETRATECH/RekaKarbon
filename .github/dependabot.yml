@@ -10,6 +10,16 @@ updates:
       - 'security'
       - 'dependencies'
 
+  - package-ecosystem: 'docker'
+    directory: '/apps/frontend'
+    schedule:
+      interval: 'weekly'
+    commit-message:
+      prefix: 'chore(docker)'
+    labels:
+      - 'security'
+      - 'dependencies'
+
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:

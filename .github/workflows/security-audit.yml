@@ -236,6 +236,16 @@ jobs:
           exit-code: '0'
           severity: 'CRITICAL,HIGH'
 
+      - name: Scan Frontend Dockerfile with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        continue-on-error: true
+        with:
+          scan-type: 'config'
+          scan-ref: 'apps/frontend/Dockerfile'
+          format: 'table'
+          exit-code: '0'
+          severity: 'CRITICAL,HIGH'
+
       - name: Synchronize GitHub Security Issues
         id: sync_issues
         if: github.event_name == 'schedule' || (inputs.track_issues != false && inputs.track_issues != 'false')

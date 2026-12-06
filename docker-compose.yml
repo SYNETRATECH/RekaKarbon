@@ -1,32 +1,286 @@
+# Unified Docker Compose for RekaKarbon Monorepo
+# Usage:
+#   Development:  docker compose --profile dev up
+#   Production:   docker compose --profile prod up -d --build
+#   With Besu:    docker compose --profile dev --profile blockchain up
+#   Full Stack:   docker compose --profile prod --profile blockchain --profile storage up -d --build
+#   Migrate Only: docker compose --profile migrate run --rm migrate
+
+name: rekakarbon
+
 services:
-  rekakarbon-db:
+  # ══════════════════════════════════════════════
+  # Infrastructure (always runs, no profile)
+  # ══════════════════════════════════════════════
+
+  db:
     image: postgres:18-alpine
+    restart: unless-stopped
     ports:
-      - '${DB_PORT}:5432'
+      - '${DB_PORT:-5432}:5432'
     environment:
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_DATABASE:-rekakarbon}
     volumes:
       - rekakarbon_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-rekakarbon}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1536M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
 
-  rekakarbon-backend:
+  # ══════════════════════════════════════════════
+  # Prisma Migrations (runs automatically before backend starts)
+  # ══════════════════════════════════════════════
+
+  migrate:
+    profiles: [dev, prod, migrate]
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${DB_USERNAME:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_DATABASE:-rekakarbon}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  # ══════════════════════════════════════════════
+  # Dev Profile: hot-reload backend & frontend in Docker
+  # Usage: docker compose --profile dev up
+  # ══════════════════════════════════════════════
+
+  backend:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: dev
+    ports:
+      - '${BACKEND_PORT:-3000}:3000'
+    volumes:
+      - ./apps/backend:/app/apps/backend
+      - ./ml/models:/app/ml/models
+      - /app/node_modules
+      - /app/apps/backend/node_modules
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://${DB_USERNAME:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_DATABASE:-rekakarbon}?schema=public
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-rekakarbon_dev_jwt_secret_change_me_in_prod}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      BESU_RPC_URL: ${BESU_RPC_URL:-http://besu:8545}
+      BESU_CHAIN_ID: ${BESU_CHAIN_ID:-1337}
+      PRIVATE_KEY: ${PRIVATE_KEY:-}
+      CARBON_TOKEN_CONTRACT_ADDRESS: ${CARBON_TOKEN_CONTRACT_ADDRESS:-}
+      EMISSION_REGISTRY_CONTRACT_ADDRESS: ${EMISSION_REGISTRY_CONTRACT_ADDRESS:-}
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://minio:9000}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-rekakarbon-documents}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-rekakarbon}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-rekakarbon_minio_secret}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "require(''http'').get(''http://127.0.0.1:3000/health'', r => process.exit(r.statusCode >= 200 && r.statusCode < 400 ? 0 : 1)).on(''error'', () => process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  frontend:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      target: dev
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./apps/frontend:/app/apps/frontend
+      - /app/node_modules
+      - /app/apps/frontend/node_modules
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # ══════════════════════════════════════════════
+  # Prod Profile: optimized multi-stage images, no bind mounts
+  # Usage: docker compose --profile prod up -d --build
+  # ══════════════════════════════════════════════
+
+  backend-prod:
+    profiles: [prod]
     image: ${BACKEND_IMAGE:-rekakarbon-backend:latest}
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
+      target: prod
     ports:
-      - '8080:8080'
+      - '${BACKEND_PORT:-3000}:3000'
     environment:
-      - NODE_ENV=production
-      - DB_HOST=db
-      - DB_PORT=${DB_PORT}
-      - DB_USERNAME=${DB_USERNAME}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_DATABASE=${DB_DATABASE}
+      NODE_ENV: production
+      PORT: 3000
+      NODE_OPTIONS: --max-old-space-size=768
+      DATABASE_URL: postgresql://${DB_USERNAME:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_DATABASE:-rekakarbon}?schema=public
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      BESU_RPC_URL: ${BESU_RPC_URL:-http://besu:8545}
+      BESU_CHAIN_ID: ${BESU_CHAIN_ID:-1337}
+      PRIVATE_KEY: ${PRIVATE_KEY:-}
+      CARBON_TOKEN_CONTRACT_ADDRESS: ${CARBON_TOKEN_CONTRACT_ADDRESS:-}
+      EMISSION_REGISTRY_CONTRACT_ADDRESS: ${EMISSION_REGISTRY_CONTRACT_ADDRESS:-}
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://minio:9000}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-rekakarbon-documents}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
     depends_on:
       db:
-        condition: service_started
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "require(''http'').get(''http://127.0.0.1:3000/health'', r => process.exit(r.statusCode >= 200 && r.statusCode < 400 ? 0 : 1)).on(''error'', () => process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1536M
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    restart: unless-stopped
+
+  frontend-prod:
+    profiles: [prod]
+    image: ${FRONTEND_IMAGE:-rekakarbon-frontend:latest}
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      target: prod
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_USE_MOCK_DATA: ${VITE_USE_MOCK_DATA:-false}
+    ports:
+      - '${FRONTEND_PORT:-8080}:80'
+    depends_on:
+      backend-prod:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget --no-verbose --tries=1 --spider http://127.0.0.1/healthz || exit 1']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 256M
+        reservations:
+          cpus: '0.1'
+          memory: 32M
+    restart: unless-stopped
+
+  # ══════════════════════════════════════════════
+  # Optional Profiles: Local Blockchain & Object Storage
+  # ══════════════════════════════════════════════
+
+  besu:
+    profiles: [blockchain]
+    image: ${BESU_IMAGE:-hyperledger/besu:26.8.1}
+    restart: unless-stopped
+    command:
+      - --network=dev
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - '--rpc-http-cors-origins=*'
+      - --rpc-http-api=ETH,NET,WEB3,DEBUG,MINER,TXPOOL
+      - --rpc-ws-enabled=true
+      - --rpc-ws-host=0.0.0.0
+      - '--host-allowlist=*'
+      - --miner-enabled=true
+      - --miner-coinbase=0x627306090abaB3A6e1400e9345bC60c78a8BEf57
+      - --min-gas-price=0
+    ports:
+      - '127.0.0.1:8545:8545'
+      - '127.0.0.1:8546:8546'
+    volumes:
+      - rekakarbon_besu_data:/opt/besu/data
+    healthcheck:
+      test: ['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/8545"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1536M
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+
+  minio:
+    profiles: [storage]
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-rekakarbon}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-rekakarbon_minio_secret}
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - rekakarbon_minio_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://127.0.0.1:9000/minio/health/live || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
 
 volumes:
   rekakarbon_pgdata:
+  rekakarbon_besu_data:
+  rekakarbon_minio_data:

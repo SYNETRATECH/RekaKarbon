@@ -235,18 +235,19 @@ def sync_node_version(new_version: str, root_dir: Path = ROOT_DIR) -> list[str]:
             pkg_json.write_text(updated, encoding="utf-8")
             modified_files.append("package.json")
 
-    # 3. apps/backend/Dockerfile
-    dockerfile = root_dir / "apps" / "backend" / "Dockerfile"
-    if dockerfile.exists():
-        content = dockerfile.read_text(encoding="utf-8")
-        updated = re.sub(
-            r"FROM node:[^\s-]+-alpine AS base",
-            f"FROM node:{new_version}-alpine AS base",
-            content,
-        )
-        if updated != content:
-            dockerfile.write_text(updated, encoding="utf-8")
-            modified_files.append("apps/backend/Dockerfile")
+    # 3. Dockerfiles (apps/backend/Dockerfile, apps/frontend/Dockerfile)
+    for rel_df in ("apps/backend/Dockerfile", "apps/frontend/Dockerfile"):
+        dockerfile = root_dir / rel_df
+        if dockerfile.exists():
+            content = dockerfile.read_text(encoding="utf-8")
+            updated = re.sub(
+                r"FROM node:[^\s-]+-alpine AS base",
+                f"FROM node:{new_version}-alpine AS base",
+                content,
+            )
+            if updated != content:
+                dockerfile.write_text(updated, encoding="utf-8")
+                modified_files.append(rel_df)
 
     # 4. Workflows (.github/workflows/*.yml)
     workflows_dir = root_dir / ".github" / "workflows"

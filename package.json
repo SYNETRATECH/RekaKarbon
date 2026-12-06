@@ -64,6 +64,12 @@
     "db:status": "pnpm --filter ./apps/backend prisma:migrate:status",
     "db:seed": "pnpm --filter ./apps/backend prisma:seed",
     "db:studio": "pnpm --filter ./apps/backend prisma:studio",
+    "docker:dev": "docker compose --profile dev up",
+    "docker:prod": "docker compose --profile prod up -d --build",
+    "docker:full": "docker compose --profile prod --profile blockchain --profile storage up -d --build",
+    "docker:migrate": "docker compose --profile migrate run --rm migrate",
+    "docker:down": "docker compose --profile dev --profile prod --profile blockchain --profile storage down",
+    "docker:logs": "docker compose logs -f",
     "typecheck": "pnpm frontend:typecheck && pnpm backend:typecheck && pnpm blockchain:typecheck && pnpm ml:typecheck",
     "prepare": "husky"
   },

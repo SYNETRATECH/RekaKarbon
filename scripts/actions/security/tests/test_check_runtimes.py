@@ -100,6 +100,12 @@ class TestCheckRuntimes(unittest.TestCase):
                 "FROM node:24.15.0-alpine AS base\nWORKDIR /app\n", encoding="utf-8"
             )
 
+            frontend_dir = tmp_path / "apps" / "frontend"
+            frontend_dir.mkdir(parents=True)
+            (frontend_dir / "Dockerfile").write_text(
+                "FROM node:24.15.0-alpine AS base\nWORKDIR /app\n", encoding="utf-8"
+            )
+
             wf_dir = tmp_path / ".github" / "workflows"
             wf_dir.mkdir(parents=True)
             (wf_dir / "test.yml").write_text(
@@ -108,7 +114,7 @@ class TestCheckRuntimes(unittest.TestCase):
             )
 
             modified = sync_node_version("24.22.1", root_dir=tmp_path)
-            self.assertEqual(len(modified), 4)
+            self.assertEqual(len(modified), 5)
 
             self.assertEqual((tmp_path / ".nvmrc").read_text(encoding="utf-8").strip(), "24.22.1")
             self.assertIn(
@@ -117,6 +123,10 @@ class TestCheckRuntimes(unittest.TestCase):
             self.assertIn(
                 "FROM node:24.22.1-alpine AS base",
                 (backend_dir / "Dockerfile").read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                "FROM node:24.22.1-alpine AS base",
+                (frontend_dir / "Dockerfile").read_text(encoding="utf-8"),
             )
             self.assertIn(
                 "node-version: 24.22.1", (wf_dir / "test.yml").read_text(encoding="utf-8")
