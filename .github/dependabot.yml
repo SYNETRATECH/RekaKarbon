@@ -18,3 +18,14 @@ updates:
       prefix: 'ci(actions)'
     labels:
       - 'ci'
+
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: 'ci(deps)'
+    labels:
+      - 'security'
+      - 'dependencies'
