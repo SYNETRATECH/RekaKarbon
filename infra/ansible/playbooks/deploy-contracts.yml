@@ -1,0 +1,37 @@
+---
+- name: Deploy or Verify Smart Contracts against Local Besu Node
+  hosts: app_hosts
+  become: false
+  roles:
+    - role: blockchain_contracts
+  post_tasks:
+    - name: Optionally restart Backend container after contract manifest update
+      when: restart_backend | default(false) | bool
+      block:
+        - name: Restart backend service via Docker Compose
+          ansible.builtin.command:
+            argv:
+              - docker
+              - compose
+              - restart
+              - backend
+            chdir: "{{ project_root | default('/opt/rekakarbon') }}/stack"
+          changed_when: true
+
+        - name: Wait for backend healthcheck
+          ansible.builtin.command:
+            argv:
+              - docker
+              - compose
+              - exec
+              - -T
+              - backend
+              - node
+              - -e
+              - "require('http').get('http://127.0.0.1:3000/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+            chdir: "{{ project_root | default('/opt/rekakarbon') }}/stack"
+          register: restart_health
+          retries: 12
+          delay: 5
+          until: restart_health.rc == 0
+          changed_when: false

@@ -1,0 +1,6 @@
+---
+- name: Deploy RekaKarbon Stack (PostgreSQL + MinIO + Besu + NestJS/ML + Caddy HTTPS)
+  hosts: app_hosts
+  become: false
+  roles:
+    - role: backend_stack

@@ -1,0 +1,24 @@
+# Managed by Ansible (infra/ansible/roles/backend_stack)
+# Automatic HTTPS via Let's Encrypt for RekaKarbon Backend API
+
+{{ api_domain }} {
+    encode zstd gzip
+
+    request_body {
+        max_size 50MB
+    }
+
+    reverse_proxy backend:3000 {
+        health_uri /health
+        health_interval 15s
+        health_timeout 5s
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+}

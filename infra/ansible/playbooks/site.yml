@@ -1,0 +1,13 @@
+---
+# Full end-to-end provisioning and deployment from zero on a single VPS.
+# Usage:
+#   ansible-playbook -i inventories/production/hosts.yml playbooks/site.yml --ask-vault-pass
+
+- name: Import Day-0 host bootstrap playbook
+  ansible.builtin.import_playbook: bootstrap.yml
+
+- name: Import unified stack deployment playbook (Postgres, MinIO, Besu, Backend, Caddy)
+  ansible.builtin.import_playbook: deploy-backend.yml
+
+- name: Import smart contract deployment playbook
+  ansible.builtin.import_playbook: deploy-contracts.yml

@@ -23,9 +23,13 @@ backups
 **/*.tsbuildinfo
 docs
 assets
-ml/data
+infra
 ml/tests
-scripts
+ml/data/production/*.csv
+scripts/*
+!scripts/actions/
+scripts/actions/*
+!scripts/actions/pyproject.toml
 
 # env and secrets
 .env*

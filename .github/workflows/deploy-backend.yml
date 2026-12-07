@@ -1,4 +1,4 @@
-name: Deploy NestJS Backend to Host (Bare-Metal)
+name: Deploy NestJS Backend (GHCR + Ansible)
 
 on:
   workflow_dispatch:
@@ -13,11 +13,24 @@ on:
         required: true
         default: false
         type: boolean
+      image_tag:
+        description: '(Optional) Deploy an existing GHCR tag instead of building a new image'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
 
 jobs:
   test:
     name: Test Backend
-    if: ${{ !inputs.skip_tests }}
+    if: ${{ !inputs.skip_tests && inputs.image_tag == '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,6 +38,8 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
+        with:
+          version: 11.22.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -47,119 +62,117 @@ jobs:
       - name: Audit production dependencies (high)
         run: pnpm audit --prod --audit-level high
 
-  build:
-    name: Build Artifact
+  build-and-push:
+    name: Build & Push Backend Image to GHCR
     needs: test
     if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     runs-on: ubuntu-latest
     outputs:
-      release_id: ${{ steps.create_bundle.outputs.release_id }}
+      image_repo: ${{ steps.meta.outputs.image_repo }}
+      image_tag: ${{ steps.meta.outputs.image_tag }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24.15.0
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate Prisma Client
-        run: pnpm db:generate
-
-      - name: Build backend code
-        run: pnpm backend:build
-
-      - name: Create release bundle directory
-        id: create_bundle
+      - name: Compute image metadata
+        id: meta
         run: |
-          RELEASE_ID="$(date -u +'%Y%m%d-%H%M%S')-${GITHUB_SHA::7}"
-          echo "RELEASE_ID=${RELEASE_ID}" >> "$GITHUB_ENV"
-          echo "release_id=${RELEASE_ID}" >> "$GITHUB_OUTPUT"
+          OWNER_LOWER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          IMAGE_REPO="ghcr.io/${OWNER_LOWER}/rekakarbon-backend"
+          if [ -n "${{ inputs.image_tag }}" ]; then
+            IMAGE_TAG="${{ inputs.image_tag }}"
+          else
+            IMAGE_TAG="sha-${GITHUB_SHA::7}"
+          fi
+          echo "image_repo=${IMAGE_REPO}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
 
-          mkdir -p bundle/apps/backend
+      - name: Set up Docker Buildx
+        if: ${{ inputs.image_tag == '' }}
+        uses: docker/setup-buildx-action@v3
 
-          cp .nvmrc bundle/
-          cp package.json bundle/
-          cp pnpm-lock.yaml bundle/
-          cp pnpm-workspace.yaml bundle/ 2>/dev/null || true
-
-          cp apps/backend/package.json bundle/apps/backend/
-          cp apps/backend/prisma.config.ts bundle/apps/backend/
-          cp apps/backend/nginx.conf bundle/apps/backend/ 2>/dev/null || true
-          cp -r apps/backend/dist bundle/apps/backend/dist
-          cp -r apps/backend/prisma bundle/apps/backend/prisma
-          mkdir -p bundle/apps/backend/src
-          cp -r apps/backend/src/storage bundle/apps/backend/src/storage 2>/dev/null || true
-
-          cp .python-version bundle/ 2>/dev/null || true
-          cp pyproject.toml bundle/ 2>/dev/null || true
-          cp uv.lock bundle/ 2>/dev/null || true
-
-          mkdir -p bundle/ml/models bundle/ml/src bundle/ml/data bundle/scripts/actions
-          cp -r ml/models/* bundle/ml/models/ 2>/dev/null || true
-          cp -r ml/src/* bundle/ml/src/ 2>/dev/null || true
-          cp -r ml/data/* bundle/ml/data/ 2>/dev/null || true
-          cp ml/pyproject.toml bundle/ml/ 2>/dev/null || true
-          cp scripts/actions/pyproject.toml bundle/scripts/actions/ 2>/dev/null || true
-
-          tar -czf "rekakarbon-backend-${RELEASE_ID}.tar.gz" -C bundle .
-
-      - name: Upload artifact archive
-        uses: actions/upload-artifact@v7
+      - name: Log in to GitHub Container Registry
+        if: ${{ inputs.image_tag == '' }}
+        uses: docker/login-action@v3
         with:
-          name: backend-release-${{ env.RELEASE_ID }}
-          path: rekakarbon-backend-${{ env.RELEASE_ID }}.tar.gz
-          retention-days: 1
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push production image
+        if: ${{ inputs.image_tag == '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/backend/Dockerfile
+          target: prod
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_repo }}:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_repo }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   deploy:
-    name: Deploy to Target Server
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    name: Deploy Backend via Ansible
+    needs: build-and-push
+    if: ${{ !cancelled() && needs.build-and-push.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set Release ID
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install Ansible and Galaxy collections via uv
         run: |
-          RELEASE_ID="${{ needs.build.outputs.release_id }}"
-          echo "RELEASE_ID=${RELEASE_ID}" >> "$GITHUB_ENV"
+          uv tool install "ansible-core>=2.18,<2.20"
+          ansible-galaxy collection install -r infra/ansible/requirements.yml
 
-      - name: Download release artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: backend-release-${{ env.RELEASE_ID }}
-
-      - name: Upload artifact via SCP to target server
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.BACKEND_SSH_HOST }}
-          username: ${{ secrets.BACKEND_SSH_USERNAME }}
-          password: ${{ secrets.BACKEND_SSH_PASSWORD }}
-          port: 22
-          source: 'rekakarbon-backend-${{ env.RELEASE_ID }}.tar.gz'
-          target: '/tmp'
-
-      - name: Execute deployment via SSH
-        uses: appleboy/ssh-action@v1.2.5
+      - name: Configure SSH private key and ephemeral inventory
         env:
-          RUN_SEED: ${{ inputs.run_seed }}
-          BACKEND_PROJECT_DIR: ${{ secrets.BACKEND_PROJECT_DIR }}
-          RELEASE_ID: ${{ env.RELEASE_ID }}
-          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
-          BACKEND_SSH_PASSWORD: ${{ secrets.BACKEND_SSH_PASSWORD }}
-        with:
-          host: ${{ secrets.BACKEND_SSH_HOST }}
-          username: ${{ secrets.BACKEND_SSH_USERNAME }}
-          password: ${{ secrets.BACKEND_SSH_PASSWORD }}
-          port: 22
-          envs: RUN_SEED,BACKEND_PROJECT_DIR,RELEASE_ID,BACKEND_ENV,BACKEND_SSH_PASSWORD
-          script_stop: true
-          script_path: scripts/deploy/backend_deploy.sh
+          SSH_PRIVATE_KEY: ${{ secrets.BACKEND_SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.BACKEND_SSH_HOST }}
+          SSH_USER: ${{ secrets.BACKEND_SSH_USERNAME }}
+          SSH_PORT: ${{ vars.BACKEND_SSH_PORT || '22' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/backend_deploy_key
+          chmod 600 ~/.ssh/backend_deploy_key
+
+          cat > /tmp/backend-inventory.yml <<EOF
+          all:
+            children:
+              app_hosts:
+                hosts:
+                  rekakarbon-vps:
+                    ansible_host: ${SSH_HOST}
+                    ansible_user: ${SSH_USER}
+                    ansible_port: ${SSH_PORT}
+                    ansible_ssh_private_key_file: ~/.ssh/backend_deploy_key
+          EOF
+
+      - name: Run Ansible backend deployment playbook
+        env:
+          ANSIBLE_CONFIG: infra/ansible/ansible.cfg
+          BACKEND_ENV_RAW: ${{ secrets.BACKEND_ENV }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ansible-playbook \
+            -i /tmp/backend-inventory.yml \
+            infra/ansible/playbooks/deploy-backend.yml \
+            -e "project_root=${{ vars.BACKEND_PROJECT_DIR || '/opt/rekakarbon' }}" \
+            -e "api_domain=${{ vars.API_DOMAIN || 'api.rekakarbon.farrelad.com' }}" \
+            -e "backend_image_repo=${{ needs.build-and-push.outputs.image_repo }}" \
+            -e "backend_image_tag=${{ needs.build-and-push.outputs.image_tag }}" \
+            -e "run_seed=${{ inputs.run_seed }}" \
+            -e "ghcr_username=${{ github.actor }}" \
+            -e "ghcr_token=${GHCR_TOKEN}" \
+            -e "backend_env_raw=${BACKEND_ENV_RAW}"
+
+      - name: Clean up ephemeral SSH key and inventory
+        if: always()
+        run: rm -f ~/.ssh/backend_deploy_key /tmp/backend-inventory.yml

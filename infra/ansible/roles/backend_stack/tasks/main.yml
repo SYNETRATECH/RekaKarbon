@@ -1,0 +1,157 @@
+---
+- name: Set deployment directory
+  ansible.builtin.set_fact:
+    stack_dir: "{{ project_root | default('/opt/rekakarbon') }}/stack"
+    backend_full_image: "{{ backend_image_repo | default('ghcr.io/synetratech/rekakarbon-backend') }}:{{ backend_image_tag | default('latest') }}"
+
+- name: Ensure stack directory exists
+  ansible.builtin.file:
+    path: '{{ stack_dir }}'
+    state: directory
+    owner: '{{ deploy_user | default(ansible_user) }}'
+    group: '{{ deploy_user | default(ansible_user) }}'
+    mode: '0750'
+
+- name: Copy unified production Docker Compose file
+  ansible.builtin.copy:
+    src: '{{ playbook_dir }}/../../compose/docker-compose.prod.yml'
+    dest: '{{ stack_dir }}/docker-compose.yml'
+    owner: '{{ deploy_user | default(ansible_user) }}'
+    group: '{{ deploy_user | default(ansible_user) }}'
+    mode: '0644'
+
+- name: Render Caddyfile for automatic HTTPS
+  ansible.builtin.template:
+    src: '{{ playbook_dir }}/../../compose/Caddyfile.j2'
+    dest: '{{ stack_dir }}/Caddyfile'
+    owner: '{{ deploy_user | default(ansible_user) }}'
+    group: '{{ deploy_user | default(ansible_user) }}'
+    mode: '0644'
+
+- name: Write raw .env file when backend_env_raw is provided by CI
+  when: backend_env_raw is defined and (backend_env_raw | length > 0)
+  ansible.builtin.copy:
+    content: |
+      {{ backend_env_raw }}
+      BACKEND_IMAGE={{ backend_full_image }}
+    dest: '{{ stack_dir }}/.env'
+    owner: '{{ deploy_user | default(ansible_user) }}'
+    group: '{{ deploy_user | default(ansible_user) }}'
+    mode: '0600'
+  no_log: true
+
+- name: Render structured .env file from Ansible variables
+  when: backend_env_raw is not defined or (backend_env_raw | length == 0)
+  ansible.builtin.template:
+    src: backend.env.j2
+    dest: '{{ stack_dir }}/.env'
+    owner: '{{ deploy_user | default(ansible_user) }}'
+    group: '{{ deploy_user | default(ansible_user) }}'
+    mode: '0600'
+  no_log: true
+
+- name: Log in to GitHub Container Registry when credentials are provided
+  when:
+    - ghcr_username is defined and (ghcr_username | length > 0)
+    - ghcr_token is defined and (ghcr_token | length > 0)
+  ansible.builtin.command:
+    argv:
+      - docker
+      - login
+      - ghcr.io
+      - --username
+      - '{{ ghcr_username }}'
+      - --password-stdin
+    stdin: '{{ ghcr_token }}'
+  no_log: true
+  changed_when: false
+
+- name: Pull latest container images
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - pull
+    chdir: '{{ stack_dir }}'
+  changed_when: true
+
+- name: Start core infrastructure services (PostgreSQL, MinIO, Besu)
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - up
+      - -d
+      - db
+      - minio
+      - minio-init
+      - besu
+    chdir: '{{ stack_dir }}'
+  changed_when: true
+
+- name: Run Prisma database migrations
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --profile
+      - migrate
+      - run
+      - --rm
+      - migrate
+    chdir: '{{ stack_dir }}'
+  changed_when: true
+
+- name: Start NestJS backend and Caddy HTTPS reverse proxy
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - up
+      - -d
+      - --remove-orphans
+      - backend
+      - caddy
+    chdir: '{{ stack_dir }}'
+  changed_when: true
+
+- name: Wait for backend container healthcheck to pass
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - exec
+      - -T
+      - backend
+      - node
+      - -e
+      - "require('http').get('http://127.0.0.1:3000/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+    chdir: '{{ stack_dir }}'
+  register: backend_health
+  retries: 12
+  delay: 5
+  until: backend_health.rc == 0
+  changed_when: false
+
+- name: Run optional Prisma database seeder
+  when: run_seed | default(false) | bool
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --profile
+      - seed
+      - run
+      - --rm
+      - seed
+    chdir: '{{ stack_dir }}'
+  changed_when: true
+
+- name: Prune unused dangling Docker images
+  ansible.builtin.command:
+    argv:
+      - docker
+      - image
+      - prune
+      - -f
+  changed_when: false

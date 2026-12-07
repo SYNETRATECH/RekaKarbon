@@ -26,6 +26,7 @@ jobs:
       ml: ${{ steps.changes.outputs.ml }}
       ci_notifier: ${{ steps.changes.outputs.ci_notifier }}
       scripts: ${{ steps.changes.outputs.scripts }}
+      infra: ${{ steps.changes.outputs.infra }}
       dependencies: ${{ steps.changes.outputs.dependencies }}
     steps:
       - name: Checkout repository
@@ -90,6 +91,13 @@ jobs:
               - '.github/workflows/**'
               - '.gitattributes'
               - 'package.json'
+            infra:
+              - 'infra/**'
+              - 'docker-compose.yml'
+              - 'apps/backend/Dockerfile'
+              - 'apps/backend/entrypoint.sh'
+              - 'apps/frontend/Dockerfile'
+              - '.github/workflows/pr-check.yml'
             dependencies:
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -403,6 +411,44 @@ jobs:
       - name: Enforce Zero Python Workspace Vulnerabilities
         run: uv run pip-audit --skip-editable
 
+  verify-infra:
+    name: Validate IaC (Ansible & Docker Compose)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate Docker Compose schemas
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          DB_PASSWORD=dummy JWT_SECRET=dummy MINIO_ROOT_PASSWORD=dummy \
+            docker compose -f infra/compose/docker-compose.prod.yml config --quiet
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install Ansible and ansible-lint via uv
+        run: |
+          uv tool install "ansible-core>=2.18,<2.20"
+          uv tool install ansible-lint
+          ansible-galaxy collection install -r infra/ansible/requirements.yml
+
+      - name: Ansible syntax check
+        env:
+          ANSIBLE_CONFIG: infra/ansible/ansible.cfg
+        run: |
+          ansible-playbook \
+            -i infra/ansible/inventories/production/hosts.yml.example \
+            --syntax-check \
+            infra/ansible/playbooks/site.yml
+
+      - name: Run ansible-lint
+        run: ansible-lint infra/ansible
+
   pr-check-complete:
     name: All PR Checks Passed
     runs-on: ubuntu-latest
@@ -416,6 +462,7 @@ jobs:
       - verify-ml
       - verify-notifier
       - verify-shell-scripts
+      - verify-infra
       - verify-node-dependencies
       - verify-python-dependencies
     if: always()
@@ -431,6 +478,7 @@ jobs:
           echo "ML verification result: ${{ needs.verify-ml.result }}"
           echo "CI Notifier verification result: ${{ needs.verify-notifier.result }}"
           echo "Shell scripts verification result: ${{ needs.verify-shell-scripts.result }}"
+          echo "IaC verification result: ${{ needs.verify-infra.result }}"
           echo "Node.js dependency audit result: ${{ needs.verify-node-dependencies.result }}"
           echo "Python ML dependency audit result: ${{ needs.verify-python-dependencies.result }}"
 

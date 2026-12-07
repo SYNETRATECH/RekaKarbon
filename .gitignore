@@ -76,3 +76,10 @@ pnpm-audit.json
 ml-audit-report.txt
 ml-audit.json
 slither-report.txt
+
+# Ansible production inventories & local secrets (track *.example only)
+infra/ansible/inventories/*/hosts.yml
+infra/ansible/inventories/*/group_vars/all.yml
+infra/ansible/inventories/*/group_vars/vault.yml
+.vault_pass
+*.retry
