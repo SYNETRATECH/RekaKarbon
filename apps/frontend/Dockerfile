@@ -33,7 +33,7 @@ ENV BASE_URL=$BASE_URL
 RUN pnpm --filter ./apps/frontend build
 
 # ── Prod: lightweight Nginx static SPA + /api reverse proxy ──
-FROM nginx:1.27-alpine AS prod
+FROM nginx:1.31-alpine AS prod
 COPY apps/frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/apps/frontend/build/client /usr/share/nginx/html
 
