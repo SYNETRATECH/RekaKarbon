@@ -28,20 +28,17 @@
     group: '{{ deploy_user | default(ansible_user) }}'
     mode: '0644'
 
-- name: Write raw .env file when backend_env_raw is provided by CI
-  when: backend_env_raw is defined and (backend_env_raw | length > 0)
-  ansible.builtin.copy:
-    content: |
-      {{ backend_env_raw }}
-      BACKEND_IMAGE={{ backend_full_image }}
-    dest: '{{ stack_dir }}/.env'
-    owner: '{{ deploy_user | default(ansible_user) }}'
-    group: '{{ deploy_user | default(ansible_user) }}'
-    mode: '0600'
+- name: Validate required backend secret variables
+  ansible.builtin.assert:
+    that:
+      - db_password is defined and (db_password | string | length > 0)
+      - jwt_secret is defined and (jwt_secret | string | length > 0)
+      - minio_root_password is defined and (minio_root_password | string | length > 0)
+    fail_msg: 'Missing required backend secrets (db_password, jwt_secret, minio_root_password).'
+    quiet: true
   no_log: true
 
 - name: Render structured .env file from Ansible variables
-  when: backend_env_raw is not defined or (backend_env_raw | length == 0)
   ansible.builtin.template:
     src: backend.env.j2
     dest: '{{ stack_dir }}/.env'

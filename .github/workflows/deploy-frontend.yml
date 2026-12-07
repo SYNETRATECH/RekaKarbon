@@ -85,20 +85,15 @@ jobs:
         id: setup_pages
         uses: actions/configure-pages@v6
 
-      - name: Create frontend .env file
-        if: env.FRONTEND_ENV != ''
-        env:
-          FRONTEND_ENV: ${{ secrets.FRONTEND_ENV }}
-        run: |
-          cat > ./apps/frontend/.env << 'ENVEOF'
-          ${{ secrets.FRONTEND_ENV }}
-          ENVEOF
-
       - name: Build
         env:
           BASE_URL: ${{ steps.setup_pages.outputs.base_path }}
+          VITE_USE_MOCK_DATA: ${{ vars.VITE_USE_MOCK_DATA || 'false' }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || format('https://{0}', vars.API_DOMAIN || 'api.rekakarbon.farrelad.com') }}
+          VITE_PUBLIC_APP_URL: ${{ vars.VITE_PUBLIC_APP_URL || '' }}
+          VITE_MAP_TILE_TOKEN: ${{ secrets.VITE_MAP_TILE_TOKEN }}
         run: |
-          echo "Building with BASE_URL=$BASE_URL"
+          echo "Building with BASE_URL=$BASE_URL, VITE_API_BASE_URL=$VITE_API_BASE_URL, VITE_USE_MOCK_DATA=$VITE_USE_MOCK_DATA"
           pnpm run frontend:build
           if [ -f ./apps/frontend/build/client/__spa-fallback.html ]; then
             cp ./apps/frontend/build/client/__spa-fallback.html ./apps/frontend/build/client/404.html

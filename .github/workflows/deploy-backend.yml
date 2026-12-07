@@ -155,24 +155,95 @@ jobs:
                     ansible_ssh_private_key_file: ~/.ssh/backend_deploy_key
           EOF
 
+      - name: Validate required backend secrets
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          MINIO_ROOT_PASSWORD: ${{ secrets.MINIO_ROOT_PASSWORD }}
+        run: |
+          missing=()
+          for var in DB_PASSWORD JWT_SECRET MINIO_ROOT_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              missing+=("$var")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing required GitHub Secrets: ${missing[*]}"
+            exit 1
+          fi
+
       - name: Run Ansible backend deployment playbook
         env:
           ANSIBLE_CONFIG: infra/ansible/ansible.cfg
-          BACKEND_ENV_RAW: ${{ secrets.BACKEND_ENV }}
+          PROJECT_ROOT: ${{ vars.BACKEND_PROJECT_DIR || '/opt/rekakarbon' }}
+          API_DOMAIN: ${{ vars.API_DOMAIN || 'api.rekakarbon.farrelad.com' }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS || 'https://rekakarbon.farrelad.com' }}
+          BACKEND_IMAGE_REPO: ${{ needs.build-and-push.outputs.image_repo }}
+          BACKEND_IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+          RUN_SEED: ${{ inputs.run_seed }}
+          GHCR_USERNAME: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DB_USERNAME: ${{ vars.DB_USERNAME || 'postgres' }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_DATABASE: ${{ vars.DB_DATABASE || 'rekakarbon' }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          JWT_EXPIRES_IN: ${{ vars.JWT_EXPIRES_IN || '7d' }}
+          MINIO_ROOT_USER: ${{ vars.MINIO_ROOT_USER || 'rekakarbon' }}
+          MINIO_ROOT_PASSWORD: ${{ secrets.MINIO_ROOT_PASSWORD }}
+          STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET || 'rekakarbon-documents' }}
+          BESU_RPC_URL: ${{ vars.BESU_RPC_URL || 'http://besu:8545' }}
+          BESU_CHAIN_ID: ${{ vars.BESU_CHAIN_ID || '1337' }}
+          BLOCKCHAIN_PRIVATE_KEY: ${{ secrets.BLOCKCHAIN_PRIVATE_KEY }}
+          CARBON_TOKEN_CONTRACT_ADDRESS: ${{ vars.CARBON_TOKEN_CONTRACT_ADDRESS || '' }}
+          EMISSION_REGISTRY_CONTRACT_ADDRESS: ${{ vars.EMISSION_REGISTRY_CONTRACT_ADDRESS || '' }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY || '' }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || '' }}
+          XENDIT_SECRET_KEY: ${{ secrets.XENDIT_SECRET_KEY }}
+          XENDIT_WEBHOOK_TOKEN: ${{ secrets.XENDIT_WEBHOOK_TOKEN }}
         run: |
+          install -m 600 /dev/null /tmp/backend-extra-vars.json
+          python3 - <<'PY'
+          import json
+          import os
+
+          payload = {
+              "project_root": os.environ["PROJECT_ROOT"],
+              "api_domain": os.environ["API_DOMAIN"],
+              "cors_origins": os.environ["CORS_ORIGINS"],
+              "backend_image_repo": os.environ["BACKEND_IMAGE_REPO"],
+              "backend_image_tag": os.environ["BACKEND_IMAGE_TAG"],
+              "run_seed": os.environ["RUN_SEED"].lower() == "true",
+              "ghcr_username": os.environ["GHCR_USERNAME"],
+              "ghcr_token": os.environ["GHCR_TOKEN"],
+              "db_username": os.environ["DB_USERNAME"],
+              "db_password": os.environ["DB_PASSWORD"],
+              "db_database": os.environ["DB_DATABASE"],
+              "jwt_secret": os.environ["JWT_SECRET"],
+              "jwt_expires_in": os.environ["JWT_EXPIRES_IN"],
+              "minio_root_user": os.environ["MINIO_ROOT_USER"],
+              "minio_root_password": os.environ["MINIO_ROOT_PASSWORD"],
+              "storage_bucket": os.environ["STORAGE_BUCKET"],
+              "besu_rpc_url": os.environ["BESU_RPC_URL"],
+              "besu_chain_id": int(os.environ["BESU_CHAIN_ID"]),
+              "blockchain_private_key": os.environ["BLOCKCHAIN_PRIVATE_KEY"],
+              "carbon_token_contract_address": os.environ["CARBON_TOKEN_CONTRACT_ADDRESS"],
+              "emission_registry_contract_address": os.environ["EMISSION_REGISTRY_CONTRACT_ADDRESS"],
+              "vapid_public_key": os.environ["VAPID_PUBLIC_KEY"],
+              "vapid_private_key": os.environ["VAPID_PRIVATE_KEY"],
+              "vapid_subject": os.environ["VAPID_SUBJECT"],
+              "xendit_secret_key": os.environ["XENDIT_SECRET_KEY"],
+              "xendit_webhook_token": os.environ["XENDIT_WEBHOOK_TOKEN"],
+          }
+          with open("/tmp/backend-extra-vars.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          PY
+
           ansible-playbook \
             -i /tmp/backend-inventory.yml \
             infra/ansible/playbooks/deploy-backend.yml \
-            -e "project_root=${{ vars.BACKEND_PROJECT_DIR || '/opt/rekakarbon' }}" \
-            -e "api_domain=${{ vars.API_DOMAIN || 'api.rekakarbon.farrelad.com' }}" \
-            -e "backend_image_repo=${{ needs.build-and-push.outputs.image_repo }}" \
-            -e "backend_image_tag=${{ needs.build-and-push.outputs.image_tag }}" \
-            -e "run_seed=${{ inputs.run_seed }}" \
-            -e "ghcr_username=${{ github.actor }}" \
-            -e "ghcr_token=${GHCR_TOKEN}" \
-            -e "backend_env_raw=${BACKEND_ENV_RAW}"
+            -e @/tmp/backend-extra-vars.json
 
-      - name: Clean up ephemeral SSH key and inventory
+      - name: Clean up ephemeral SSH key, inventory, and extra vars
         if: always()
-        run: rm -f ~/.ssh/backend_deploy_key /tmp/backend-inventory.yml
+        run: rm -f ~/.ssh/backend_deploy_key /tmp/backend-inventory.yml /tmp/backend-extra-vars.json

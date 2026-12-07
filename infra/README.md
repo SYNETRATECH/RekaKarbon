@@ -97,7 +97,7 @@ ansible-playbook -i inventories/production/hosts.yml playbooks/site.yml \
   -e "run_seed=true"
 ```
 
-After the first `deploy-new` run, copy the deployed `RekaKarbon` and `EmissionReportRegistry` addresses from `/opt/rekakarbon/contracts/shared/deployment-info.json` into `all.yml` (and your GitHub `BACKEND_ENV` secret), then re-run `deploy-backend.yml`.
+After the first `deploy-new` run, copy the deployed `RekaKarbon` and `EmissionReportRegistry` addresses from `/opt/rekakarbon/contracts/shared/deployment-info.json` into `all.yml` (and your GitHub Repository Variables `CARBON_TOKEN_CONTRACT_ADDRESS` and `EMISSION_REGISTRY_CONTRACT_ADDRESS`), then re-run `deploy-backend.yml`.
 
 ### 4. Verify Health
 
@@ -117,24 +117,44 @@ curl -fsS -X POST http://127.0.0.1:8545 \
 
 Once Day-0 `bootstrap.yml` has provisioned your VPS, ongoing deployments run via GitHub Actions (`workflow_dispatch`) using a single set of VPS credentials:
 
-### Required Secrets
+### Repository Secrets (`Settings -> Secrets and variables -> Actions -> Secrets`)
 
-| Secret                    | Used By                                       | Description                                                                                               |
-| :------------------------ | :-------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| `BACKEND_SSH_HOST`        | `deploy-backend.yml`, `deploy-blockchain.yml` | VPS hostname or IP                                                                                        |
-| `BACKEND_SSH_USERNAME`    | `deploy-backend.yml`, `deploy-blockchain.yml` | Non-root SSH user (e.g. `rekakarbon`)                                                                     |
-| `BACKEND_SSH_PRIVATE_KEY` | `deploy-backend.yml`, `deploy-blockchain.yml` | Ed25519 SSH private key (replaces legacy password auth)                                                   |
-| `BACKEND_ENV`             | `deploy-backend.yml`                          | Full `.env` block (`DB_PASSWORD`, `JWT_SECRET`, `MINIO_ROOT_PASSWORD`, `PRIVATE_KEY`, contract addresses) |
-| `BLOCKCHAIN_PRIVATE_KEY`  | `deploy-blockchain.yml`                       | EVM deployer private key                                                                                  |
+| Secret                    | Requirement | Used By                                       | Description                                                |
+| :------------------------ | :---------- | :-------------------------------------------- | :--------------------------------------------------------- |
+| `BACKEND_SSH_HOST`        | Required    | `deploy-backend.yml`, `deploy-blockchain.yml` | VPS hostname or IP                                         |
+| `BACKEND_SSH_USERNAME`    | Required    | `deploy-backend.yml`, `deploy-blockchain.yml` | Non-root SSH user (e.g. `rekakarbon`)                      |
+| `BACKEND_SSH_PRIVATE_KEY` | Required    | `deploy-backend.yml`, `deploy-blockchain.yml` | Ed25519 SSH private key (replaces legacy password auth)    |
+| `DB_PASSWORD`             | Required    | `deploy-backend.yml`                          | PostgreSQL database password                               |
+| `JWT_SECRET`              | Required    | `deploy-backend.yml`                          | NestJS JWT signing secret                                  |
+| `MINIO_ROOT_PASSWORD`     | Required    | `deploy-backend.yml`                          | MinIO root password (`STORAGE_SECRET_KEY`)                 |
+| `BLOCKCHAIN_PRIVATE_KEY`  | Required    | `deploy-blockchain.yml`, `deploy-backend.yml` | EVM deployer/signer private key (shared by both workflows) |
+| `VAPID_PRIVATE_KEY`       | Optional    | `deploy-backend.yml`                          | WebPush VAPID private key                                  |
+| `XENDIT_SECRET_KEY`       | Optional    | `deploy-backend.yml`                          | Xendit API secret key                                      |
+| `XENDIT_WEBHOOK_TOKEN`    | Optional    | `deploy-backend.yml`                          | Xendit callback verification token                         |
+| `VITE_MAP_TILE_TOKEN`     | Optional    | `deploy-frontend.yml`                         | Map tile provider token for frontend build                 |
 
-### Optional Repository Variables
+### Repository Variables (`Settings -> Secrets and variables -> Actions -> Variables`)
 
-| Variable              | Default                       | Description                               |
-| :-------------------- | :---------------------------- | :---------------------------------------- |
-| `API_DOMAIN`          | `api.rekakarbon.farrelad.com` | Domain served by Caddy with automatic TLS |
-| `BACKEND_PROJECT_DIR` | `/opt/rekakarbon`             | Base directory on VPS                     |
-| `BACKEND_SSH_PORT`    | `22`                          | SSH port on VPS                           |
-| `BESU_CHAIN_ID`       | `1337`                        | Chain ID for single-node Besu dev network |
+| Variable                             | Default                           | Used By                                       | Description                                        |
+| :----------------------------------- | :-------------------------------- | :-------------------------------------------- | :------------------------------------------------- |
+| `API_DOMAIN`                         | `api.rekakarbon.farrelad.com`     | `deploy-backend.yml`, `deploy-frontend.yml`   | Domain served by Caddy with automatic TLS          |
+| `BACKEND_PROJECT_DIR`                | `/opt/rekakarbon`                 | `deploy-backend.yml`, `deploy-blockchain.yml` | Base directory on VPS                              |
+| `BACKEND_SSH_PORT`                   | `22`                              | `deploy-backend.yml`, `deploy-blockchain.yml` | SSH port on VPS                                    |
+| `BESU_CHAIN_ID`                      | `1337`                            | `deploy-backend.yml`, `deploy-blockchain.yml` | Chain ID for single-node Besu dev network          |
+| `BESU_RPC_URL`                       | `http://besu:8545`                | `deploy-backend.yml`                          | Internal Besu JSON-RPC endpoint                    |
+| `CORS_ORIGINS`                       | `https://rekakarbon.farrelad.com` | `deploy-backend.yml`                          | Comma-separated allowed CORS origins               |
+| `DB_USERNAME`                        | `postgres`                        | `deploy-backend.yml`                          | PostgreSQL username                                |
+| `DB_DATABASE`                        | `rekakarbon`                      | `deploy-backend.yml`                          | PostgreSQL database name                           |
+| `JWT_EXPIRES_IN`                     | `7d`                              | `deploy-backend.yml`                          | JWT token expiration duration                      |
+| `MINIO_ROOT_USER`                    | `rekakarbon`                      | `deploy-backend.yml`                          | MinIO root user (`STORAGE_ACCESS_KEY`)             |
+| `STORAGE_BUCKET`                     | `rekakarbon-documents`            | `deploy-backend.yml`                          | MinIO S3 bucket name                               |
+| `CARBON_TOKEN_CONTRACT_ADDRESS`      | `''`                              | `deploy-backend.yml`                          | Deployed `RekaKarbon` ERC-1155 contract address    |
+| `EMISSION_REGISTRY_CONTRACT_ADDRESS` | `''`                              | `deploy-backend.yml`                          | Deployed `EmissionReportRegistry` contract address |
+| `VAPID_PUBLIC_KEY`                   | `''`                              | `deploy-backend.yml`                          | WebPush VAPID public key                           |
+| `VAPID_SUBJECT`                      | `''`                              | `deploy-backend.yml`                          | WebPush VAPID contact URI (`mailto:...`)           |
+| `VITE_API_BASE_URL`                  | `https://<API_DOMAIN>`            | `deploy-frontend.yml`                         | Backend API base URL baked into frontend build     |
+| `VITE_USE_MOCK_DATA`                 | `false`                           | `deploy-frontend.yml`                         | Toggle mock vs live API repositories               |
+| `VITE_PUBLIC_APP_URL`                | `''`                              | `deploy-frontend.yml`                         | Public app origin for certificate QR URLs          |
 
 ---
 

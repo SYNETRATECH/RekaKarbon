@@ -32,10 +32,17 @@ emission_registry_contract_address: ""
 blockchain_deployment_mode: "verify-existing"
 blockchain_allow_deploy_new: false
 
+# Optional WebPush (VAPID) non-secret metadata
+vapid_public_key: ""
+vapid_subject: ""
+
 # Sensitive variables (define in vault.yml or pass via CI extra-vars)
 # db_password: "{{ vault_db_password }}"
 # jwt_secret: "{{ vault_jwt_secret }}"
 # minio_root_password: "{{ vault_minio_root_password }}"
 # blockchain_private_key: "{{ vault_blockchain_private_key }}"
+# vapid_private_key: "{{ vault_vapid_private_key | default('') }}"
+# xendit_secret_key: "{{ vault_xendit_secret_key | default('') }}"
+# xendit_webhook_token: "{{ vault_xendit_webhook_token | default('') }}"
 # ghcr_username: "{{ vault_ghcr_username | default('') }}"
 # ghcr_token: "{{ vault_ghcr_token | default('') }}"

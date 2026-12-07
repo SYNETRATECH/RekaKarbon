@@ -122,20 +122,39 @@ jobs:
       - name: Run Ansible smart contract deployment playbook
         env:
           ANSIBLE_CONFIG: infra/ansible/ansible.cfg
+          PROJECT_ROOT: ${{ vars.BACKEND_PROJECT_DIR || '/opt/rekakarbon' }}
+          BESU_CHAIN_ID: ${{ vars.BESU_CHAIN_ID || '1337' }}
+          BLOCKCHAIN_DEPLOYMENT_MODE: ${{ inputs.deployment_mode }}
+          BLOCKCHAIN_ALLOW_DEPLOY_NEW: ${{ inputs.allow_deploy_new }}
           BLOCKCHAIN_PRIVATE_KEY: ${{ secrets.BLOCKCHAIN_PRIVATE_KEY }}
+          CARBON_TOKEN_ADDRESS_OVERRIDE: ${{ inputs.carbon_token_address }}
+          EMISSION_REGISTRY_ADDRESS_OVERRIDE: ${{ inputs.emission_registry_address }}
+          RESTART_BACKEND: ${{ inputs.restart_backend }}
         run: |
+          install -m 600 /dev/null /tmp/contracts-extra-vars.json
+          python3 - <<'PY'
+          import json
+          import os
+
+          payload = {
+              "project_root": os.environ["PROJECT_ROOT"],
+              "besu_chain_id": int(os.environ["BESU_CHAIN_ID"]),
+              "blockchain_deployment_mode": os.environ["BLOCKCHAIN_DEPLOYMENT_MODE"],
+              "blockchain_allow_deploy_new": os.environ["BLOCKCHAIN_ALLOW_DEPLOY_NEW"].lower() == "true",
+              "blockchain_private_key": os.environ["BLOCKCHAIN_PRIVATE_KEY"],
+              "carbon_token_address_override": os.environ["CARBON_TOKEN_ADDRESS_OVERRIDE"],
+              "emission_registry_address_override": os.environ["EMISSION_REGISTRY_ADDRESS_OVERRIDE"],
+              "restart_backend": os.environ["RESTART_BACKEND"].lower() == "true",
+          }
+          with open("/tmp/contracts-extra-vars.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          PY
+
           ansible-playbook \
             -i /tmp/contracts-inventory.yml \
             infra/ansible/playbooks/deploy-contracts.yml \
-            -e "project_root=${{ vars.BACKEND_PROJECT_DIR || '/opt/rekakarbon' }}" \
-            -e "besu_chain_id=${{ vars.BESU_CHAIN_ID || '1337' }}" \
-            -e "blockchain_deployment_mode=${{ inputs.deployment_mode }}" \
-            -e "blockchain_allow_deploy_new=${{ inputs.allow_deploy_new }}" \
-            -e "blockchain_private_key=${BLOCKCHAIN_PRIVATE_KEY}" \
-            -e "carbon_token_address_override=${{ inputs.carbon_token_address }}" \
-            -e "emission_registry_address_override=${{ inputs.emission_registry_address }}" \
-            -e "restart_backend=${{ inputs.restart_backend }}"
+            -e @/tmp/contracts-extra-vars.json
 
-      - name: Clean up ephemeral SSH key and inventory
+      - name: Clean up ephemeral SSH key, inventory, and extra vars
         if: always()
-        run: rm -f ~/.ssh/deploy_key /tmp/contracts-inventory.yml
+        run: rm -f ~/.ssh/deploy_key /tmp/contracts-inventory.yml /tmp/contracts-extra-vars.json
