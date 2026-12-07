@@ -447,7 +447,8 @@ jobs:
             infra/ansible/playbooks/site.yml
 
       - name: Run ansible-lint
-        run: ansible-lint infra/ansible
+        working-directory: infra/ansible
+        run: ansible-lint
 
   pr-check-complete:
     name: All PR Checks Passed

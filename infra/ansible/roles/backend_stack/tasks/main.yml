@@ -1,12 +1,11 @@
 ---
 - name: Set deployment directory
   ansible.builtin.set_fact:
-    stack_dir: "{{ project_root | default('/opt/rekakarbon') }}/stack"
-    backend_full_image: "{{ backend_image_repo | default('ghcr.io/synetratech/rekakarbon-backend') }}:{{ backend_image_tag | default('latest') }}"
+    backend_stack_dir: "{{ project_root | default('/opt/rekakarbon') }}/stack"
 
 - name: Ensure stack directory exists
   ansible.builtin.file:
-    path: '{{ stack_dir }}'
+    path: '{{ backend_stack_dir }}'
     state: directory
     owner: '{{ deploy_user | default(ansible_user) }}'
     group: '{{ deploy_user | default(ansible_user) }}'
@@ -15,7 +14,7 @@
 - name: Copy unified production Docker Compose file
   ansible.builtin.copy:
     src: '{{ playbook_dir }}/../../compose/docker-compose.prod.yml'
-    dest: '{{ stack_dir }}/docker-compose.yml'
+    dest: '{{ backend_stack_dir }}/docker-compose.yml'
     owner: '{{ deploy_user | default(ansible_user) }}'
     group: '{{ deploy_user | default(ansible_user) }}'
     mode: '0644'
@@ -23,7 +22,7 @@
 - name: Render Caddyfile for automatic HTTPS
   ansible.builtin.template:
     src: '{{ playbook_dir }}/../../compose/Caddyfile.j2'
-    dest: '{{ stack_dir }}/Caddyfile'
+    dest: '{{ backend_stack_dir }}/Caddyfile'
     owner: '{{ deploy_user | default(ansible_user) }}'
     group: '{{ deploy_user | default(ansible_user) }}'
     mode: '0644'
@@ -41,7 +40,7 @@
 - name: Render structured .env file from Ansible variables
   ansible.builtin.template:
     src: backend.env.j2
-    dest: '{{ stack_dir }}/.env'
+    dest: '{{ backend_stack_dir }}/.env'
     owner: '{{ deploy_user | default(ansible_user) }}'
     group: '{{ deploy_user | default(ansible_user) }}'
     mode: '0600'
@@ -69,7 +68,7 @@
       - docker
       - compose
       - pull
-    chdir: '{{ stack_dir }}'
+    chdir: '{{ backend_stack_dir }}'
   changed_when: true
 
 - name: Start core infrastructure services (PostgreSQL, MinIO, Besu)
@@ -83,7 +82,7 @@
       - minio
       - minio-init
       - besu
-    chdir: '{{ stack_dir }}'
+    chdir: '{{ backend_stack_dir }}'
   changed_when: true
 
 - name: Run Prisma database migrations
@@ -96,7 +95,7 @@
       - run
       - --rm
       - migrate
-    chdir: '{{ stack_dir }}'
+    chdir: '{{ backend_stack_dir }}'
   changed_when: true
 
 - name: Start NestJS backend and Caddy HTTPS reverse proxy
@@ -109,7 +108,7 @@
       - --remove-orphans
       - backend
       - caddy
-    chdir: '{{ stack_dir }}'
+    chdir: '{{ backend_stack_dir }}'
   changed_when: true
 
 - name: Wait for backend container healthcheck to pass
@@ -123,11 +122,11 @@
       - node
       - -e
       - "require('http').get('http://127.0.0.1:3000/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
-    chdir: '{{ stack_dir }}'
-  register: backend_health
+    chdir: '{{ backend_stack_dir }}'
+  register: backend_stack_health
   retries: 12
   delay: 5
-  until: backend_health.rc == 0
+  until: backend_stack_health.rc == 0
   changed_when: false
 
 - name: Run optional Prisma database seeder
@@ -141,7 +140,7 @@
       - run
       - --rm
       - seed
-    chdir: '{{ stack_dir }}'
+    chdir: '{{ backend_stack_dir }}'
   changed_when: true
 
 - name: Prune unused dangling Docker images

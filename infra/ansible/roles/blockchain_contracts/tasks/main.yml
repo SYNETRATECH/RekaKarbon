@@ -1,9 +1,9 @@
 ---
 - name: Set smart contract deployment paths
   ansible.builtin.set_fact:
-    contracts_dir: "{{ project_root | default('/opt/rekakarbon') }}/contracts"
-    contracts_workspace: "{{ project_root | default('/opt/rekakarbon') }}/contracts/workspace"
-    repo_root: '{{ playbook_dir }}/../../..'
+    blockchain_contracts_dir: "{{ project_root | default('/opt/rekakarbon') }}/contracts"
+    blockchain_contracts_workspace: "{{ project_root | default('/opt/rekakarbon') }}/contracts/workspace"
+    blockchain_contracts_repo_root: '{{ playbook_dir }}/../../..'
 
 - name: Ensure contract deployment directories exist
   ansible.builtin.file:
@@ -13,9 +13,9 @@
     group: '{{ deploy_user | default(ansible_user) }}'
     mode: '0750'
   loop:
-    - '{{ contracts_dir }}'
-    - '{{ contracts_dir }}/shared'
-    - '{{ contracts_workspace }}'
+    - '{{ blockchain_contracts_dir }}'
+    - '{{ blockchain_contracts_dir }}/shared'
+    - '{{ blockchain_contracts_workspace }}'
 
 - name: Wait for local Besu JSON-RPC endpoint to respond
   ansible.builtin.uri:
@@ -28,17 +28,17 @@
       params: []
       id: 1
     status_code: 200
-  register: besu_chain_id_resp
+  register: blockchain_contracts_besu_chain_id_resp
   retries: 15
   delay: 3
-  until: besu_chain_id_resp.status == 200 and (besu_chain_id_resp.json.result is defined)
+  until: blockchain_contracts_besu_chain_id_resp.status == 200 and (blockchain_contracts_besu_chain_id_resp.json.result is defined)
 
 - name: Deploy or verify smart contracts via ephemeral Hardhat container
   block:
     - name: Copy monorepo workspace manifests
       ansible.builtin.copy:
-        src: '{{ repo_root }}/{{ item }}'
-        dest: '{{ contracts_workspace }}/{{ item }}'
+        src: '{{ blockchain_contracts_repo_root }}/{{ item }}'
+        dest: '{{ blockchain_contracts_workspace }}/{{ item }}'
         owner: '{{ deploy_user | default(ansible_user) }}'
         group: '{{ deploy_user | default(ansible_user) }}'
         mode: '0644'
@@ -63,21 +63,21 @@
           - -czf
           - /tmp/rekakarbon-blockchain-sync.tar.gz
           - -C
-          - '{{ repo_root }}'
+          - '{{ blockchain_contracts_repo_root }}'
           - blockchain
       changed_when: true
 
     - name: Extract blockchain sources on target host
       ansible.builtin.unarchive:
         src: /tmp/rekakarbon-blockchain-sync.tar.gz
-        dest: '{{ contracts_workspace }}'
+        dest: '{{ blockchain_contracts_workspace }}'
         owner: '{{ deploy_user | default(ansible_user) }}'
         group: '{{ deploy_user | default(ansible_user) }}'
 
     - name: Restore existing deployment-info.json if present
       ansible.builtin.copy:
-        src: '{{ contracts_dir }}/shared/deployment-info.json'
-        dest: '{{ contracts_workspace }}/blockchain/deployment-info.json'
+        src: '{{ blockchain_contracts_dir }}/shared/deployment-info.json'
+        dest: '{{ blockchain_contracts_workspace }}/blockchain/deployment-info.json'
         remote_src: true
         mode: '0644'
       failed_when: false
@@ -98,7 +98,7 @@
           {% if emission_registry_address_override is defined and (emission_registry_address_override | length > 0) %}
           EMISSION_REGISTRY_CONTRACT_ADDRESS={{ emission_registry_address_override }}
           {% endif %}
-        dest: '{{ contracts_workspace }}/blockchain/.env'
+        dest: '{{ blockchain_contracts_workspace }}/blockchain/.env'
         owner: '{{ deploy_user | default(ansible_user) }}'
         group: '{{ deploy_user | default(ansible_user) }}'
         mode: '0600'
@@ -112,7 +112,7 @@
           --user "$(id -u):$(id -g)" \
           --env HOME=/tmp/rekakarbon-home \
           --env COREPACK_HOME=/tmp/rekakarbon-corepack \
-          --volume "{{ contracts_workspace }}:/workspace" \
+          --volume "{{ blockchain_contracts_workspace }}:/workspace" \
           --workdir /workspace \
           node:24.15.0-bookworm \
           bash -Eeuo pipefail -c '
@@ -126,14 +126,14 @@
 
     - name: Persist updated deployment-info.json to shared directory
       ansible.builtin.copy:
-        src: '{{ contracts_workspace }}/blockchain/deployment-info.json'
-        dest: '{{ contracts_dir }}/shared/deployment-info.json'
+        src: '{{ blockchain_contracts_workspace }}/blockchain/deployment-info.json'
+        dest: '{{ blockchain_contracts_dir }}/shared/deployment-info.json'
         remote_src: true
         mode: '0644'
   always:
     - name: Remove ephemeral Hardhat .env file containing private key
       ansible.builtin.file:
-        path: '{{ contracts_workspace }}/blockchain/.env'
+        path: '{{ blockchain_contracts_workspace }}/blockchain/.env'
         state: absent
     - name: Remove local temporary blockchain archive
       delegate_to: localhost
