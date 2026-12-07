@@ -1,5 +1,7 @@
 # RekaKarbon Backend — Bare-Metal Deployment Guide
 
+> **Deprecated**: This bare-metal PM2 + `SERVER_ENV` guide is superseded by the unified Docker Compose + Ansible infrastructure in [infra/README.md](../../infra/README.md), which deploys via GitHub Actions using individual Repository Secrets and Variables.
+
 This document describes how to bootstrap and maintain the **RekaKarbon NestJS backend** running directly on a Linux host machine without Docker, using **PM2** as the process manager and **native PostgreSQL**.
 
 > **Audience**: DevOps / server admin performing the one-time bootstrap. After bootstrap, day-to-day deploys are fully automated via GitHub Actions.

@@ -1,0 +1,57 @@
+---
+- name: Update apt package cache and install base utilities
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+      - jq
+      - openssl
+      - ufw
+      - unattended-upgrades
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure deploy user exists
+  ansible.builtin.user:
+    name: "{{ deploy_user | default('rekakarbon') }}"
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Ensure base project directory exists
+  ansible.builtin.file:
+    path: "{{ project_root | default('/opt/rekakarbon') }}"
+    state: directory
+    owner: "{{ deploy_user | default('rekakarbon') }}"
+    group: "{{ deploy_user | default('rekakarbon') }}"
+    mode: '0755'
+
+- name: Harden SSH daemon (disable password authentication)
+  when: ssh_harden_disable_password_auth | default(true) | bool
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-rekakarbon-hardening.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+      PubkeyAuthentication yes
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart sshd
+
+- name: Configure UFW firewall baseline (SSH + HTTP/HTTPS only)
+  ansible.builtin.shell: |
+    set -euo pipefail
+    ufw default deny incoming
+    ufw default allow outgoing
+    ufw allow {{ ansible_port | default(22) }}/tcp
+    ufw allow 80/tcp
+    ufw allow 443/tcp
+    ufw allow 443/udp
+    ufw --force enable
+  args:
+    executable: /bin/bash
+  changed_when: false
