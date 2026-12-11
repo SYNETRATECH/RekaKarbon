@@ -212,7 +212,7 @@ Every sub-project maintains dedicated documentation: a **`README.md`** tailored 
 
 ### Prerequisites
 
-- **Node.js**: `24.15.0`
+- **Node.js**: `24 LTS` (matching `.nvmrc`)
 - **Package Manager**: `pnpm 11.22.0`
 - **Python**: `3.13+` with [uv](https://docs.astral.sh/uv/) (for unified Python workspace: `ml/` & `scripts/actions/`)
 - **Docker & Docker Compose**: v2.20+ (centralized root `docker-compose.yml` for PostgreSQL, Backend, Frontend, and optional Besu/MinIO)

@@ -89,7 +89,7 @@ The active blockchain environment uses **Hyperledger Besu** configured with **QB
 
 ### Prerequisites
 
-- **Node.js**: `24.15.0`
+- **Node.js**: `24 LTS` (matching monorepo `.nvmrc`)
 - **Package Manager**: `pnpm 11.22.0`
 - **Docker & Docker Compose**: v2.20+ (for running the local multi-node Besu QBFT cluster)
 

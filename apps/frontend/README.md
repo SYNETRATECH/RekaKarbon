@@ -67,7 +67,7 @@ Repository Layer (repositories/*.repository.ts)
 
 ### Prerequisites
 
-- **Node.js**: `24.15.0` (matching monorepo `.nvmrc` / `package.json`)
+- **Node.js**: `24 LTS` (matching monorepo `.nvmrc` / `package.json`)
 - **Package Manager**: `pnpm 11.22.0`
 
 ### 1. Installation
