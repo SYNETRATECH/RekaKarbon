@@ -42,6 +42,8 @@ updates:
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 2
     commit-message:
       prefix: 'ci(deps)'
     labels:
