@@ -15,7 +15,7 @@ GitHub Actions (CI)
     │  git pull + pnpm build + pm2 reload
     ▼
 Linux Host Machine
-├── Node.js 24.15.0 (nvm)
+├── Node.js 24 LTS (nvm)
 ├── pnpm 11.22.0 (corepack)
 ├── PostgreSQL 18 (systemd service)
 └── PM2 (cluster mode, systemd-persisted)
@@ -35,13 +35,13 @@ Run all steps below **once** on a fresh server before triggering any CI deploy.
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 source ~/.bashrc   # or ~/.zshrc
 
-# Install and pin project Node version
-nvm install 24.15.0
-nvm use 24.15.0
-nvm alias default 24.15.0
+# Install and pin project Node version (24 LTS, matching .nvmrc)
+nvm install 24
+nvm use 24
+nvm alias default 24
 
 # Verify
-node -v   # should print v24.15.0
+node -v   # should print v24.x.x
 ```
 
 ### 1.2 pnpm (via corepack)
@@ -62,7 +62,7 @@ npm install -g pm2
 # Enable PM2 auto-start on system reboot
 pm2 startup
 # ↑ This prints a command — copy and run it as root, e.g.:
-#   sudo env PATH=$PATH:/home/user/.nvm/versions/node/v24.15.0/bin pm2 startup systemd -u user --hp /home/user
+#   sudo env PATH=$PATH:/home/user/.nvm/versions/node/v24.x.x/bin pm2 startup systemd -u user --hp /home/user
 
 pm2 -v   # verify
 ```

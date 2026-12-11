@@ -66,7 +66,7 @@ body:
       description: Operating system, browser, Node version, Docker version, etc.
       value: |
         - OS: [e.g. Windows 11, Ubuntu 24.04, macOS 15]
-        - Node Version: [e.g. 24.15.0]
+        - Node Version: [e.g. 24.23.0]
         - pnpm Version: [e.g. 11.22.0]
         - Browser: [e.g. Chrome 126, Firefox 128]
         - Environment Flags: [e.g. VITE_USE_MOCK_DATA=true]
