@@ -85,6 +85,10 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'vite'
         update-types: ['version-update:semver-major']
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitest/*'
+        update-types: ['version-update:semver-major']
       - dependency-name: 'zustand'
         update-types: ['version-update:semver-major']
       - dependency-name: 'zod'
