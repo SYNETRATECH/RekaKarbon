@@ -2,6 +2,7 @@ packages:
   - 'apps/*'
   - 'blockchain'
 allowBuilds:
+  '@parcel/watcher': false
   '@prisma/engines': true
   '@scarf/scarf': false
   bcrypt: true
