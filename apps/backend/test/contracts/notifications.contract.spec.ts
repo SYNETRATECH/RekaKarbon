@@ -1,6 +1,12 @@
 import { NotificationsController } from '../../src/notifications/notifications.controller';
 import { NotificationsService } from '../../src/notifications/notifications.service';
 import { WebPushService } from '../../src/notifications/web-push.service';
+
+jest.mock('web-push', () => ({
+  generateVAPIDKeys: jest.fn(),
+  setVapidDetails: jest.fn(),
+  sendNotification: jest.fn(),
+}));
 import {
   createContractTestHarness,
   ContractTestHarness,
