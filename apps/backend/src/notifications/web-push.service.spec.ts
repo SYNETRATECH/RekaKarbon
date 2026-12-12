@@ -3,13 +3,14 @@ import { WebPushService } from './web-push.service';
 import { PrismaService } from '../prisma/prisma.service';
 import * as webpush from 'web-push';
 
-jest.mock('web-push', () => {
-  const original = jest.requireActual<typeof import('web-push')>('web-push');
-  return {
-    ...original,
-    sendNotification: jest.fn(),
-  };
-});
+jest.mock('web-push', () => ({
+  generateVAPIDKeys: jest.fn(() => ({
+    publicKey: 'mock-vapid-public-key-value',
+    privateKey: 'mock-vapid-private-key-value',
+  })),
+  setVapidDetails: jest.fn(),
+  sendNotification: jest.fn(),
+}));
 
 describe('WebPushService', () => {
   let service: WebPushService;
