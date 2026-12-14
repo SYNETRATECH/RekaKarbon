@@ -88,7 +88,7 @@
   },
   "type": "module",
   "devDependencies": {
-    "concurrently": "^9.1.2",
+    "concurrently": "^10.1.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "prettier": "3.10.2"
