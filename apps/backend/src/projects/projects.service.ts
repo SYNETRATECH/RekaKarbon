@@ -1043,7 +1043,7 @@ export class ProjectsService {
       remainingTrees: Math.max(0, (s.targetTrees || 0) - (s.plantedTrees || 0)),
     }));
 
-    let coords: ProjectCoordinate[] = [];
+    let coords: ProjectCoordinate[];
     if (r.coordinatesJson && Array.isArray(r.coordinatesJson)) {
       coords = (
         r.coordinatesJson as unknown as Array<

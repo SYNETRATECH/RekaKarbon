@@ -135,7 +135,6 @@ export class MlAuditEngineService implements OnModuleInit, OnModuleDestroy {
     } = EmissionFeatureEngineer.extractFeatures(report);
 
     // 2. Direct ONNX Inference Execution
-    let mlDecisionScore = 0.0;
     let anomalyProb = 0.5;
 
     if (this.onnxSession) {
@@ -147,7 +146,7 @@ export class MlAuditEngineService implements OnModuleInit, OnModuleDestroy {
         const scoreTensor = outputMap['scores'];
         if (scoreTensor && scoreTensor.data) {
           const rawScores = scoreTensor.data as Float32Array;
-          mlDecisionScore = Number(rawScores[0] ?? 0.0);
+          const mlDecisionScore = Number(rawScores[0] ?? 0.0);
           // Continuous anomaly probability mapping: 1 / (1 + exp(decision * 10))
           anomalyProb = Math.max(
             0.0,
@@ -161,7 +160,7 @@ export class MlAuditEngineService implements OnModuleInit, OnModuleDestroy {
       }
     } else {
       // Fallback decision approximation if ONNX artifact not loaded
-      mlDecisionScore = divergencePct > 45.0 ? -0.15 : 0.15;
+      const mlDecisionScore = divergencePct > 45.0 ? -0.15 : 0.15;
       anomalyProb = 1.0 / (1.0 + Math.exp(mlDecisionScore * 10.0));
     }
 

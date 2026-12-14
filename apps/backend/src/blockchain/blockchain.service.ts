@@ -1239,7 +1239,7 @@ export class BlockchainService implements OnModuleInit {
     const history: BlockchainRetirementCertificate[] = [];
 
     for (const log of logs) {
-      let event: ethers.LogDescription | null = null;
+      let event: ethers.LogDescription | null;
       try {
         event = contractInterface.parseLog({
           topics: log.topics,
@@ -1332,6 +1332,7 @@ export class BlockchainService implements OnModuleInit {
       }
       throw new Error(
         'Failed to process report on-chain: ' + errStr.substring(0, 500),
+        { cause: error },
       );
     }
   }
@@ -1370,6 +1371,7 @@ export class BlockchainService implements OnModuleInit {
           : String(error);
       throw new Error(
         `Failed to record emission report audit on-chain: ${message.substring(0, 500)}`,
+        { cause: error },
       );
     }
   }
