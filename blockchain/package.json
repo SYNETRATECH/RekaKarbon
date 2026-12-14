@@ -30,7 +30,7 @@
     "@types/chai": "^4.3.16",
     "@types/mocha": "^10.0.6",
     "@types/node": "^20.12.11",
-    "chai": "^4.4.1",
+    "chai": "^6.3.0",
     "ethers": "^6.10.0",
     "hardhat": "^2.22.8",
     "ts-node": "^10.9.2",
