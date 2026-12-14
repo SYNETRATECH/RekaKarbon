@@ -25,7 +25,7 @@
     "qbft:fund-wallet-credit": "ts-node --project tsconfig.json scripts/fund-wallet-credit.ts"
   },
   "devDependencies": {
-    "@nomicfoundation/hardhat-ethers": "^3.0.5",
+    "@nomicfoundation/hardhat-ethers": "^4.2.3",
     "@openzeppelin/contracts": "5.0.2",
     "@types/chai": "^4.3.16",
     "@types/mocha": "^10.0.6",
