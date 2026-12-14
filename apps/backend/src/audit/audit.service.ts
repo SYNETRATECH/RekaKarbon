@@ -815,7 +815,7 @@ export class AuditService {
 
     const colors = ['#00C48C', '#0070F3', '#F5A623', '#8B5CF6', '#10B981'];
     return projects.map((p, idx) => {
-      let coords: Array<[number, number]> = [];
+      let coords: Array<[number, number]>;
       if (p.coordinatesJson && Array.isArray(p.coordinatesJson)) {
         coords = p.coordinatesJson as Array<[number, number]>;
       } else {
