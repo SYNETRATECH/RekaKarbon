@@ -1,9 +1,8 @@
 import { expect } from 'chai';
-import hardhat from 'hardhat';
+import { network } from 'hardhat';
+import { encodeBytes32String, keccak256, toUtf8Bytes } from 'ethers';
 import type { ContractTransactionResponse } from 'ethers';
-import type { HardhatEthersSigner } from '@nomicfoundation/hardhat-ethers/signers.js';
-
-const { ethers } = hardhat;
+import type { HardhatEthersSigner } from '@nomicfoundation/hardhat-ethers/types';
 
 interface CarbonAsset {
   assetType: string;
@@ -118,6 +117,7 @@ describe('RekaKarbon Smart Contract', function () {
   const RKB_CREDIT = 3n;
 
   before(async function () {
+    const { ethers } = await network.connect();
     [admin, ministry, oracle, deposit, corpA, corpB] = await ethers.getSigners();
 
     const rekaKarbonFactory = await ethers.getContractFactory('RekaKarbon');
@@ -347,7 +347,7 @@ describe('RekaKarbon Smart Contract', function () {
 
     it('Harus mengunci listing sampai KTH mengonfirmasi snapshot proyek', async function () {
       const listingId = 1n;
-      const snapshotRoot = ethers.keccak256(ethers.toUtf8Bytes('project-snapshot-1'));
+      const snapshotRoot = keccak256(toUtf8Bytes('project-snapshot-1'));
       const sellerBalanceBefore = await rekaKarbon.balanceOf(corpB.address, assetId);
 
       await rekaKarbon
@@ -357,8 +357,8 @@ describe('RekaKarbon Smart Contract', function () {
           assetId,
           100n,
           15n,
-          ethers.encodeBytes32String('project-1'),
-          ethers.encodeBytes32String('kth-1'),
+          encodeBytes32String('project-1'),
+          encodeBytes32String('kth-1'),
           snapshotRoot
         );
 

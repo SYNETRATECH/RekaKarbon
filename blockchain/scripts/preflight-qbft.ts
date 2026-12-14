@@ -1,6 +1,6 @@
-import hardhat from 'hardhat';
+import { network } from 'hardhat';
 
-const { ethers } = hardhat;
+const { ethers } = await network.connect();
 
 const expectedChainId = BigInt(process.env.BESU_CHAIN_ID || process.env.QBFT_CHAIN_ID || '1338');
 const expectedValidatorCount = Number(process.env.EXPECTED_VALIDATOR_COUNT || '4');

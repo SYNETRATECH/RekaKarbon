@@ -1,8 +1,7 @@
 import { expect } from 'chai';
-import hardhat from 'hardhat';
-import type { HardhatEthersSigner } from '@nomicfoundation/hardhat-ethers/signers.js';
-
-const { ethers } = hardhat;
+import { keccak256, toUtf8Bytes } from 'ethers';
+import { network } from 'hardhat';
+import type { HardhatEthersSigner } from '@nomicfoundation/hardhat-ethers/types';
 
 interface EmissionReportRegistryContract {
   waitForDeployment(): Promise<unknown>;
@@ -62,14 +61,15 @@ describe('EmissionReportRegistry Smart Contract', function () {
     corpB: HardhatEthersSigner;
 
   const YEAR = 2026n;
-  const MERKLE_ROOT = ethers.keccak256(ethers.toUtf8Bytes('dummy_merkle_root_2026'));
-  const MERKLE_ROOT_2 = ethers.keccak256(ethers.toUtf8Bytes('dummy_merkle_root_2026_v2'));
-  const MERKLE_ROOT_3 = ethers.keccak256(ethers.toUtf8Bytes('dummy_merkle_root_2026_v3'));
-  const MERKLE_ROOT_4 = ethers.keccak256(ethers.toUtf8Bytes('dummy_merkle_root_2026_v4'));
-  const PTBAE_APPLICATION_ID = ethers.keccak256(ethers.toUtf8Bytes('ptbae-application-2026-001'));
-  const PTBAE_MERKLE_ROOT = ethers.keccak256(ethers.toUtf8Bytes('ptbae-merkle-root-2026-001'));
+  const MERKLE_ROOT = keccak256(toUtf8Bytes('dummy_merkle_root_2026'));
+  const MERKLE_ROOT_2 = keccak256(toUtf8Bytes('dummy_merkle_root_2026_v2'));
+  const MERKLE_ROOT_3 = keccak256(toUtf8Bytes('dummy_merkle_root_2026_v3'));
+  const MERKLE_ROOT_4 = keccak256(toUtf8Bytes('dummy_merkle_root_2026_v4'));
+  const PTBAE_APPLICATION_ID = keccak256(toUtf8Bytes('ptbae-application-2026-001'));
+  const PTBAE_MERKLE_ROOT = keccak256(toUtf8Bytes('ptbae-merkle-root-2026-001'));
 
   before(async function () {
+    const { ethers } = await network.connect();
     [admin, auditor, corpA, corpB] = await ethers.getSigners();
 
     const emissionReportRegistryFactory = await ethers.getContractFactory('EmissionReportRegistry');

@@ -1,7 +1,7 @@
 import { ContractTransactionResponse } from 'ethers';
-import hardhat from 'hardhat';
+import { network } from 'hardhat';
 
-const { ethers } = hardhat;
+const { ethers } = await network.connect();
 const CREDIT_TOKEN_ID = 3n;
 const EXPECTED_CHAIN_ID = Number(process.env.QBFT_CHAIN_ID ?? '1338');
 

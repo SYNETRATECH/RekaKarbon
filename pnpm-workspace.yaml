@@ -25,7 +25,8 @@ overrides:
   deepmerge-ts: ^8.0.0
   mysql2: ^3.22.0
   serialize-javascript: ^7.0.3
-  undici: ^6.27.0
+  undici@6: ^6.27.0
+  undici@7: ^7.29.0
   tmp: ^0.2.6
   proxy-addr: ^2.0.8
   source-map-js: ^1.2.2

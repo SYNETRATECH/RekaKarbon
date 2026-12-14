@@ -4,7 +4,10 @@ import path from 'node:path';
 
 const PROJECT_NAME = 'rekakarbon-qbft';
 const COMPOSE_FILE = 'docker-compose.qbft.yml';
-const GENERATED_DIRECTORY = path.resolve(__dirname, '../../networks/local-qbft/generated');
+const GENERATED_DIRECTORY = path.resolve(
+  import.meta.dirname,
+  '../../networks/local-qbft/generated'
+);
 const GENERATED_ENV_FILE = path.join(GENERATED_DIRECTORY, '.env');
 
 function hasConfirmation(): boolean {
@@ -25,7 +28,7 @@ function runCompose(): void {
   ];
 
   const result = spawnSync('docker', composeArguments, {
-    cwd: path.resolve(__dirname, '../..'),
+    cwd: path.resolve(import.meta.dirname, '../..'),
     stdio: 'inherit',
     windowsHide: true,
   });

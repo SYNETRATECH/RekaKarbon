@@ -1,5 +1,6 @@
-import { HardhatUserConfig } from 'hardhat/config';
-import '@nomicfoundation/hardhat-ethers';
+import { defineConfig } from 'hardhat/config';
+import hardhatEthers from '@nomicfoundation/hardhat-ethers';
+import hardhatMocha from '@nomicfoundation/hardhat-mocha';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -16,13 +17,15 @@ if (!Number.isInteger(BESU_CHAIN_ID) || BESU_CHAIN_ID <= 0) {
 }
 
 const qbftNetwork = {
+  type: 'http' as const,
   url: BESU_RPC_URL,
   chainId: BESU_CHAIN_ID,
   // Compile and read-only preflight must work without a deployer key.
   accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
 };
 
-const config: HardhatUserConfig = {
+export default defineConfig({
+  plugins: [hardhatEthers, hardhatMocha],
   solidity: {
     version: '0.8.24', // Versi Solidity yang dipin bersama OpenZeppelin 5.0.0
     settings: {
@@ -38,6 +41,4 @@ const config: HardhatUserConfig = {
     besu_qbft_local: qbftNetwork,
     besu_qbft: qbftNetwork,
   },
-};
-
-export default config;
+});

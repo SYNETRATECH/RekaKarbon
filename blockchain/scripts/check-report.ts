@@ -1,5 +1,7 @@
-import { ethers } from 'hardhat';
+import { network } from 'hardhat';
 import * as dotenv from 'dotenv';
+
+const { ethers } = await network.connect();
 
 // Baca file .env dari folder apps/backend
 dotenv.config({ path: '../apps/backend/.env' });
