@@ -32,7 +32,7 @@
     "@types/node": "^20.12.11",
     "chai": "^4.4.1",
     "ethers": "^6.10.0",
-    "hardhat": "^2.22.8",
+    "hardhat": "^2.30.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.5"
   },

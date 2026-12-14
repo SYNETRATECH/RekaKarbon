@@ -90,7 +90,7 @@
   "devDependencies": {
     "concurrently": "^9.1.2",
     "husky": "^9.1.7",
-    "lint-staged": "^17.3.0",
-    "prettier": "3.9.6"
+    "lint-staged": "^17.7.0",
+    "prettier": "3.10.2"
   }
 }
