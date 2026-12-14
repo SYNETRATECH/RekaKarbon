@@ -1,9 +1,9 @@
-import hardhat from 'hardhat';
+import { network } from 'hardhat';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ContractTransactionResponse, TransactionReceipt } from 'ethers';
 
-const { ethers } = hardhat;
+const { ethers } = await network.connect();
 
 type DeploymentMode = 'verify-existing' | 'configure-existing' | 'deploy-new';
 
@@ -119,7 +119,7 @@ function tryReadManifestAddresses(): {
     manifestPath,
     path.resolve(process.cwd(), 'blockchain/deployment-info.json'),
     path.resolve(process.cwd(), 'deployment-info.json'),
-    path.resolve(__dirname, '../deployment-info.json'),
+    path.resolve(import.meta.dirname, '../deployment-info.json'),
     path.resolve(process.cwd(), '../shared/deployment-info.json'),
     '/workspace/blockchain/deployment-info.json',
   ];

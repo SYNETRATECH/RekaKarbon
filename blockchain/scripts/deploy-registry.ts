@@ -1,7 +1,7 @@
 import { ContractTransactionResponse } from 'ethers';
-import hardhat from 'hardhat';
+import { network } from 'hardhat';
 
-const { ethers } = hardhat;
+const { ethers } = await network.connect();
 const EXPECTED_CHAIN_ID = Number(process.env.QBFT_CHAIN_ID ?? '1338');
 
 type FeeOverrides = { maxFeePerGas: bigint; maxPriorityFeePerGas: bigint } | { gasPrice: bigint };
