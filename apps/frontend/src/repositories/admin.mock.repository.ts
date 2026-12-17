@@ -10,7 +10,7 @@ import type {
   UserRole,
   UserAccountStatus,
 } from '../types/admin';
-import { mockAdminUsers, mockAdminKyb, mockAdminStats } from '../lib/mock/admin';
+import { mockAdminUsers, mockAdminKyb } from '../lib/mock/admin';
 
 export const MOCK_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
@@ -109,7 +109,6 @@ export const MOCK_ROLE_DEFINITIONS: RoleDefinition[] = [
 export class MockAdminRepository implements AdminRepository {
   private users: AdminUserItem[] = [...mockAdminUsers];
   private kybList: AdminKybItem[] = [...mockAdminKyb];
-  private stats: AdminStats = { ...mockAdminStats };
 
   async getRoles(): Promise<RoleDefinition[]> {
     return [...MOCK_ROLE_DEFINITIONS];

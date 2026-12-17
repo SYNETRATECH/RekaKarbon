@@ -1,5 +1,3 @@
-import type { RetirementCertificateVerification } from '@/types';
-
 export function getRetirementVerificationUrl(txHash: string): string {
   const configuredOrigin = import.meta.env.VITE_PUBLIC_APP_URL;
   const origin = configuredOrigin || (typeof window !== 'undefined' ? window.location.origin : '');

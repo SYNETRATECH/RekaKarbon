@@ -2,9 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useLoaderData } from 'react-router';
 import TxReviewModal from '../../components/modals/TxReviewModal';
 import TxDetailModal from '../../components/modals/TxDetailModal';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import DownloadNoticeModal from '../../components/modals/DownloadNoticeModal';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -21,20 +19,16 @@ import {
   Search,
   ExternalLink,
   ShieldCheck,
-  Download,
   Filter,
   FileCheck2,
   FileText,
   X,
   Building2,
-  Receipt,
   ChevronDown,
   Check,
   TreePine,
   AlertTriangle,
-  Eye,
   FileSpreadsheet,
-  Package,
 } from 'lucide-react';
 import { formatCurrency } from '../../lib/formatters';
 import { formatDateTime } from '../../lib/dates';
@@ -92,10 +86,6 @@ export default function KthTransactionsMonitoring() {
 
   // Verification Modal state for 'awaiting_proof' transactions (Stage 3)
   const [verifyingProofTx, setVerifyingProofTx] = useState<any>(null);
-
-  // KLHK Issue Flagging input state inside modals
-  const [showFlagForm, setShowFlagForm] = useState(false);
-  const [flagNoteInput, setFlagNoteInput] = useState('');
 
   // Lightbox Fullscreen Preview state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -161,17 +151,6 @@ export default function KthTransactionsMonitoring() {
     const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
     return matchesProject && matchesStatus;
   });
-
-  // Helper to match transaction project with rich store projects
-  const getProjectDetails = (projectName: string) => {
-    if (!projectName) return projects[0];
-    const found = projects.find(
-      (p: any) =>
-        p.title?.toLowerCase().includes(projectName.toLowerCase()) ||
-        p.category?.toLowerCase().includes(projectName.toLowerCase())
-    );
-    return found || projects[0];
-  };
 
   // Stage 1 approval (processing -> awaiting_farmer) or Stage 3 verification (awaiting_proof -> completed)
   const handleApproveAction = (txId: string) => {
@@ -511,8 +490,6 @@ export default function KthTransactionsMonitoring() {
                   ) : tx.status === 'flagged' ? (
                     <button
                       onClick={() => {
-                        setShowFlagForm(false);
-                        setFlagNoteInput('');
                         if (tx.proofImages && tx.proofImages.length > 0) {
                           setVerifyingProofTx(tx);
                         } else {
@@ -528,8 +505,6 @@ export default function KthTransactionsMonitoring() {
                   ) : tx.status === 'awaiting_proof' ? (
                     <button
                       onClick={() => {
-                        setShowFlagForm(false);
-                        setFlagNoteInput('');
                         setVerifyingProofTx(tx);
                       }}
                       className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300/80 font-extrabold text-[11px] transition-colors ml-auto inline-flex items-center gap-1.5 cursor-pointer shadow-2xs group hover:scale-102"
@@ -551,8 +526,6 @@ export default function KthTransactionsMonitoring() {
                     <button
                       onClick={() => {
                         setHoldNotice(false);
-                        setShowFlagForm(false);
-                        setFlagNoteInput('');
                         setReviewingTx(tx);
                       }}
                       className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300/80 font-extrabold text-[11px] transition-colors ml-auto inline-flex items-center gap-1.5 cursor-pointer shadow-2xs group hover:scale-102"

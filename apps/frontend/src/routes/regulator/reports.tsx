@@ -14,11 +14,8 @@ import {
   ExternalLink,
   ShieldCheck,
   CheckCircle2,
-  AlertTriangle,
   Clock,
-  Check,
   XCircle,
-  FileText,
   MessageSquare,
   User,
   ShieldAlert,
@@ -110,9 +107,6 @@ export default function RegulatorReportsRoute() {
   const [newStatus, setNewStatus] = useState<IssueReportStatus>('UNDER_INVESTIGATION');
   const [regulatorNotes, setRegulatorNotes] = useState('');
   const [isSavingStatus, setIsSavingStatus] = useState(false);
-
-  // Evidence Preview Modal
-  const [evidencePreviewUrl, setEvidencePreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!userProfile) {

@@ -8,7 +8,6 @@ import { projectRepository } from '../repositories';
 import { toast } from '@/hooks/use-toast';
 import {
   Activity,
-  Download,
   ShieldCheck,
   Users,
   Wallet,

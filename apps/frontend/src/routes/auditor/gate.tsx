@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLoaderData } from 'react-router';
 import { toast } from '@/hooks/use-toast';
-import { ShieldCheck, Cpu, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Cpu } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
