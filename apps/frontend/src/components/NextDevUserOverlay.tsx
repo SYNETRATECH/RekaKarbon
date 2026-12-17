@@ -246,7 +246,6 @@ export const NextDevUserOverlay: React.FC<NextDevUserOverlayProps> = ({ onSelect
         const retirements = retirementResult.status === 'fulfilled' ? retirementResult.value : [];
 
         const reports2026 = reports.filter((r) => r.year === 2026);
-        const hasGlobalRetirement = retirements.length > 0;
 
         const evaluated: EvaluatedDemoUser[] = rawAdminUsers.map((user) => {
           const emailLower = (user.email || '').toLowerCase();

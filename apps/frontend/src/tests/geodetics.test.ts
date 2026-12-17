@@ -107,7 +107,6 @@ describe('calculateGeodetics', () => {
 });
 
 import {
-  formatCurrency,
   formatCompactCurrency,
   formatCarbon,
   formatScale,

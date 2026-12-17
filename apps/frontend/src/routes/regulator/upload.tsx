@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useLoaderData } from 'react-router';
 import RegulationUploadModal from '../../components/modals/RegulationUploadModal';
 import {
-  FileUp,
   FileText,
   Upload,
   CheckCircle2,
