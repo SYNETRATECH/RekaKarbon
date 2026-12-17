@@ -115,6 +115,9 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "transformIgnorePatterns": [
+      "node_modules/(?!.*decode-uri-component)"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],

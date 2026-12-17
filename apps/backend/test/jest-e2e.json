@@ -4,6 +4,7 @@
   "testEnvironment": "node",
   "testMatch": ["<rootDir>/apps/backend/test/**/*.e2e-spec.ts"],
   "modulePathIgnorePatterns": ["<rootDir>/ml/"],
+  "transformIgnorePatterns": ["node_modules[\\\\/](?!.*decode-uri-component)"],
   "transform": {
     "^.+\\.(t|j)s$": [
       "ts-jest",

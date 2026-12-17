@@ -5,7 +5,9 @@
   "setupFiles": ["<rootDir>/apps/backend/src/test-setup.ts"],
   "testMatch": ["<rootDir>/apps/backend/test/contracts/**/*.contract.spec.ts"],
   "modulePathIgnorePatterns": ["<rootDir>/ml/"],
-  "transformIgnorePatterns": ["node_modules[\\\\/](?!.*@faker-js)"],
+  "transformIgnorePatterns": [
+    "node_modules[\\\\/](?!.*(?:@faker-js|decode-uri-component))"
+  ],
   "transform": {
     "^.+\\.(t|j)s$": [
       "ts-jest",

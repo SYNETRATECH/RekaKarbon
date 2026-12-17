@@ -125,8 +125,8 @@ jobs:
         run: |
           AUDIT_LEVEL="${{ inputs.audit_level || 'high' }}"
           echo "Auditing Node.js workspace at severity: $AUDIT_LEVEL"
-          pnpm audit --audit-level "$AUDIT_LEVEL" --ignore-unfixable > pnpm-audit-report.txt 2>&1 || true
-          pnpm audit --audit-level "$AUDIT_LEVEL" --json --ignore-unfixable > pnpm-audit.json 2>/dev/null || true
+          pnpm audit --audit-level "$AUDIT_LEVEL" > pnpm-audit-report.txt 2>&1 || true
+          pnpm audit --audit-level "$AUDIT_LEVEL" --json > pnpm-audit.json 2>/dev/null || true
           python3 scripts/actions/audit/format_node_summary.py "$AUDIT_LEVEL" pnpm-audit.json
           cat pnpm-audit-report.txt | tail -n 40 || true
 
@@ -216,8 +216,8 @@ jobs:
         continue-on-error: true
         run: |
           AUDIT_LEVEL="${{ inputs.audit_level || 'high' }}"
-          pnpm audit --audit-level "$AUDIT_LEVEL" --ignore-unfixable > pnpm-audit-after.txt 2>&1 || true
-          pnpm audit --audit-level "$AUDIT_LEVEL" --json --ignore-unfixable > pnpm-audit-after.json 2>/dev/null || true
+          pnpm audit --audit-level "$AUDIT_LEVEL" > pnpm-audit-after.txt 2>&1 || true
+          pnpm audit --audit-level "$AUDIT_LEVEL" --json > pnpm-audit-after.json 2>/dev/null || true
           uv run pip-audit --format json --skip-editable > ml-audit-after.json 2>/dev/null || true
 
       - name: Audit Language Runtimes (Node.js & Python Lifecycle)
