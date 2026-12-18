@@ -10,6 +10,7 @@ import type {
   UserRole,
   UserAccountStatus,
 } from '../types/admin';
+import { randomInt } from 'crypto';
 import { mockAdminUsers, mockAdminKyb } from '../lib/mock/admin';
 
 export const MOCK_ROLE_DEFINITIONS: RoleDefinition[] = [
@@ -259,7 +260,7 @@ export class MockAdminRepository implements AdminRepository {
       throw new Error('Pengguna tidak ditemukan.');
     }
 
-    const temporaryPassword = `RekaKarbon#${Math.floor(100000 + Math.random() * 900000)}`;
+    const temporaryPassword = `RekaKarbon#${randomInt(100000, 1000000)}`;
 
     return {
       temporaryPassword,
