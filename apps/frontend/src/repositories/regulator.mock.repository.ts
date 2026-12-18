@@ -41,6 +41,11 @@ const MOCK_FOREST_PROJECT_AUDITORS: ForestProjectAuditorOption[] = [
   },
 ];
 
+const secureRandomInt = (min: number, max: number): number => {
+  const rand = globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return min + (rand % (max - min + 1));
+};
+
 export class MockRegulatorRepository implements RegulatorRepository {
   private readonly projects: ForestProjectItem[] = [...INITIAL_FOREST_PROJECTS];
   private readonly kthGroups: KTHGroupItem[] = [...INITIAL_KTH_GROUPS];
@@ -416,14 +421,14 @@ export class MockRegulatorRepository implements RegulatorRepository {
     return {
       item: {
         txHash: q.startsWith('0x') ? q : `0x${q.slice(0, 30)}...`,
-        blockNumber: `#184${Math.floor(Math.random() * 900 + 100)}`,
+        blockNumber: `#184${secureRandomInt(100, 999)}`,
         companyName: `Verichain Verified Query (${q})`,
         sector: 'Audit Transparansi Karbon',
         tCO2e: 12500,
         amountIDR: 3250000000,
         date: today, // Ensure this matches raw domain ISO date
         purchaseDate: today,
-        speCertificateId: `SPE-KLHK-${Math.floor(Math.random() * 8999 + 1000)}`,
+        speCertificateId: `SPE-KLHK-${secureRandomInt(1000, 9999)}`,
         verificationStatus: 'Terverifikasi (KLHK On-Chain)',
         auditor: 'Sistem AI dMRV & Verichain Ledger',
         desc: 'Pencarian Hash Transaksi Publik Terverifikasi On-Chain',
