@@ -7,7 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { Role, UserStatus, KybStatus, Prisma } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { randomUUID } from 'crypto';
+import { randomUUID, randomInt } from 'crypto';
 import { QueryUsersDto, CreateUserDto, ReviewKybDto } from './dto';
 import type {
   AdminUserItem,
@@ -394,7 +394,7 @@ export class AdminService {
       throw new NotFoundException('Pengguna tidak ditemukan.');
     }
 
-    const temporaryPassword = `RekaKarbon#${Math.floor(100000 + Math.random() * 900000)}`;
+    const temporaryPassword = `RekaKarbon#${randomInt(100000, 1000000)}`;
     const passwordHash = await bcrypt.hash(temporaryPassword, 10);
 
     await this.prisma.user.update({
