@@ -42,8 +42,16 @@ const MOCK_FOREST_PROJECT_AUDITORS: ForestProjectAuditorOption[] = [
 ];
 
 const secureRandomInt = (min: number, max: number): number => {
-  const rand = globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
-  return min + (rand % (max - min + 1));
+  const range = max - min + 1;
+  const maxUint32PlusOne = 0x1_0000_0000; // 2^32
+  const limit = Math.floor(maxUint32PlusOne / range) * range;
+
+  let rand: number;
+  do {
+    rand = globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  } while (rand >= limit);
+
+  return min + (rand % range);
 };
 
 export class MockRegulatorRepository implements RegulatorRepository {
