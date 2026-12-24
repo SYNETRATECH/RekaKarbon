@@ -33,7 +33,7 @@
     "@types/mocha": "^10.0.6",
     "@types/node": "^20.12.11",
     "chai": "^6.3.0",
-    "ethers": "^6.10.0",
+    "ethers": "^6.18.0",
     "hardhat": "^3.25.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.5"
