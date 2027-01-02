@@ -27,7 +27,8 @@ jobs:
       ci_notifier: ${{ steps.changes.outputs.ci_notifier }}
       scripts: ${{ steps.changes.outputs.scripts }}
       infra: ${{ steps.changes.outputs.infra }}
-      dependencies: ${{ steps.changes.outputs.dependencies }}
+      node_dependencies: ${{ steps.changes.outputs.node_dependencies }}
+      python_dependencies: ${{ steps.changes.outputs.python_dependencies }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -98,13 +99,16 @@ jobs:
               - 'apps/backend/entrypoint.sh'
               - 'apps/frontend/Dockerfile'
               - '.github/workflows/pr-check.yml'
-            dependencies:
+            node_dependencies:
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - 'apps/frontend/package.json'
               - 'apps/backend/package.json'
               - 'blockchain/package.json'
+              - '.github/workflows/pr-check.yml'
+              - '.github/workflows/security-audit.yml'
+            python_dependencies:
               - 'pyproject.toml'
               - 'uv.lock'
               - 'ml/pyproject.toml'
@@ -361,7 +365,7 @@ jobs:
   verify-node-dependencies:
     name: Audit Node.js Dependencies (High & Critical)
     needs: detect-changes
-    if: needs.detect-changes.outputs.dependencies == 'true'
+    if: needs.detect-changes.outputs.node_dependencies == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -389,7 +393,7 @@ jobs:
   verify-python-dependencies:
     name: Audit Python Workspace Dependencies
     needs: detect-changes
-    if: needs.detect-changes.outputs.dependencies == 'true' || needs.detect-changes.outputs.ml == 'true'
+    if: needs.detect-changes.outputs.python_dependencies == 'true' || needs.detect-changes.outputs.ml == 'true' || needs.detect-changes.outputs.ci_notifier == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -409,7 +413,9 @@ jobs:
         run: uv sync --frozen --all-packages
 
       - name: Enforce Zero Python Workspace Vulnerabilities
-        run: uv run pip-audit --skip-editable
+        run: |
+          echo "Enforcing zero fixable vulnerabilities across Python workspace..."
+          uv run python scripts/actions/audit/enforce_python_audit.py
 
   verify-infra:
     name: Validate IaC (Ansible & Docker Compose)
